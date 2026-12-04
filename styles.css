@@ -541,12 +541,16 @@ html[data-theme="dark"] .day-chip.selected .num { background: #fff; color: #000;
 
 .gap-row { display: flex; justify-content: center; padding: 10px 0 8px; }
 .gap-row span {
-  padding: 5px 12px;
+  padding: 6px 14px;
   border-radius: 100px;
   background: var(--fill);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
+}
+.gap-row.break span {
+  background: color-mix(in srgb, #ff2d55 14%, transparent);
+  color: #ff2d55;
 }
 
 .empty {
@@ -830,3 +834,74 @@ html[data-theme="dark"] .sheet .menu-row { background: #2c2c2e; }
 .g-check { width: 20px; height: 20px; flex: none; fill: var(--blue); }
 .star { font-size: 19px; color: var(--muted); opacity: 0.7; }
 .star.on { opacity: 1; }
+
+/* ───────────── динамический фон с эмблемой АК ───────────── */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -2;
+  background: linear-gradient(180deg, var(--live-top) 0%, var(--live-bottom) 100%);
+  opacity: 0.96;
+}
+body::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480"><circle cx="240" cy="240" r="200" fill="none" stroke="%23007aff" stroke-width="2" stroke-opacity="0.06"/><path d="M180 240a60 60 0 1 1 120 0 60 60 0 0 1-120 0zm60-100v200m100-100H140" stroke="%23007aff" stroke-width="2" stroke-opacity="0.08" fill="none"/><text x="240" y="270" font-family="Arial" font-size="90" font-weight="700" text-anchor="middle" fill="%23007aff" fill-opacity="0.04">АК</text></svg>');
+  background-repeat: no-repeat;
+  background-position: center 60%;
+  background-size: 480px;
+  -webkit-filter: blur(20px) saturate(1.8);
+  filter: blur(20px) saturate(1.8);
+  opacity: 0.4;
+}
+html[data-theme="dark"] body::before {
+  background: linear-gradient(180deg, #0a1422 0%, #060d16 100%);
+}
+html[data-theme="dark"] body::after {
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480"><circle cx="240" cy="240" r="200" fill="none" stroke="%23ffffff" stroke-width="2" stroke-opacity="0.04"/><path d="M180 240a60 60 0 1 1 120 0 60 60 0 0 1-120 0zm60-100v200m100-100H140" stroke="%23ffffff" stroke-width="2" stroke-opacity="0.05" fill="none"/><text x="240" y="270" font-family="Arial" font-size="90" font-weight="700" text-anchor="middle" fill="%23ffffff" fill-opacity="0.03">АК</text></svg>');
+}
+
+/* Обновить фоновые цвета, чтобы фон выглядел сквозь */
+#app { background: transparent; }
+html { background: transparent; }
+
+/* ───────────── футер версии ───────────── */
+.page-footer {
+  margin: 28px auto 0;
+  max-width: 640px;
+  padding: 0 16px calc(12px + var(--safe-bottom));
+  text-align: center;
+}
+.footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--fill);
+}
+.footer-row a {
+  color: var(--blue);
+  text-decoration: none;
+}
+.footer-row a:hover { text-decoration: underline; }
+.js-haptic-test { opacity: 0.6; transition: opacity 0.15s; }
+.js-haptic-test:active { opacity: 1; }
+
+/* Убрать лишние тени у карточек в светлой теме */
+html[data-theme="light"] .card-group,
+html[data-theme="auto"]:not([data-theme="dark"]) .card-group {
+  box-shadow: 0 0.5px 2px rgba(0, 0, 0, 0.08), 0 2px 12px rgba(0, 0, 0, 0.04);
+}

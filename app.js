@@ -284,40 +284,67 @@
 
   function renderList(day) {
     const lessons = day.lessons.filter(subgroupVisible);
-    if (!lessons.length) {
+    // Добавляем перемены между парами (5-45 минут)
+    const items = (() => {
+      const out = [];
+      let prevEnd = null;
+      for (const l of lessons) {
+        if (prevEnd && l.startMin - prevEnd >= 5 && l.startMin - prevEnd <= 45) {
+          const mins = l.startMin - prevEnd;
+          out.push({ type: "break", minutes: mins, startMin: prevEnd, endMin: l.startMin });
+        }
+        out.push(l);
+        prevEnd = l.endMin;
+      }
+      return out;
+    })();
+    if (!items.length) {
       return `<div class="empty">В этот день пар нет — можно выспаться</div>`;
     }
 
+    // Группируем только уроки (игнорируя перемены) для карточек
     const blocks = [];
     let current = [];
     let gapBefore = 0;
-    lessons.forEach((lesson, idx) => {
-      if (idx > 0) {
-        const gap = lesson.startMinutes - lessons[idx - 1].endMinutes;
-        if (gap >= 60) {
-          blocks.push({ lessons: current, gapBefore: 0 });
+    let inBlock = false;
+    for (const item of items) {
+      if (item.type === "break") {
+        // Перемена — не прерывает блок, просто добавим её отдельно
+        if (current.length) {
+          blocks.push({ lessons: current, gapBefore, breakAfter: item });
           current = [];
-          gapBefore = gap;
+          gapBefore = 0;
+        } else {
+          // Перемена перед первой парой
+          gapBefore = item.minutes;
         }
+        continue;
       }
-      current.push(lesson);
-    });
-    blocks.push({ lessons: current, gapBefore });
+      // Урок
+      if (!inBlock) {
+        inBlock = true;
+      }
+      current.push(item);
+    }
+    if (current.length) {
+      blocks.push({ lessons: current, gapBefore, breakAfter: null });
+    }
 
     let out = "";
     blocks.forEach((block) => {
       if (block.gapBefore) {
-        out += `<div class="gap-row"><span>Окно • ${formatGap(block.gapBefore)}</span></div>`;
+        out += `<div class="gap-row"><span>Перемена • ${block.gapBefore} мин</span></div>`;
       }
       out += `<div class="card-group">${block.lessons.map((l) => renderLesson(l, day)).join("")}</div>`;
+      if (block.breakAfter) {
+        out += `<div class="gap-row break"><span>Перемена • ${block.breakAfter.minutes} мин</span></div>`;
+      }
     });
     return out;
   }
 
-  function formatGap(min) {
-    const h = Math.floor(min / 60);
-    const m = min % 60;
-    return h && m ? `${h} ч ${m} мин` : h ? `${h} ч` : `${m} мин`;
+  function vibrate(ms = 5) {
+    if (navigator.vibrate) navigator.vibrate(ms);
   }
 
   function shareDay(day) {
@@ -566,12 +593,14 @@
 
   function bindUi() {
     $("btnGroups").addEventListener("click", () => {
+      vibrate(6);
       $("groupSearch").value = "";
       renderGroups();
       openSheet("sheetGroups");
     });
     $$(".js-groups").forEach((b) =>
       b.addEventListener("click", () => {
+        vibrate(6);
         $("groupSearch").value = "";
         renderGroups();
         openSheet("sheetGroups");

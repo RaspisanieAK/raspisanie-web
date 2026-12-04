@@ -1,5 +1,5 @@
-/* Кэш оболочки и данных расписания для работы без интернета. */
-const CACHE = "ak-schedule-v2";
+/* Кэш оболочки и данных расписания для работы без интернета (iOS 27 Glass v3). */
+const CACHE = "ak-schedule-v3";
 const SHELL = [
   "./",
   "index.html",
@@ -33,31 +33,37 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  const isStaticIcon = url.pathname.includes("/icons/");
+
+  if (isStaticIcon) {
+    event.respondWith(
+      caches.open(CACHE).then(async (cache) => {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        const resp = await fetch(req).catch(() => null);
+        if (resp && resp.ok) cache.put(req, resp.clone());
+        return resp || new Response("", { status: 404 });
+      })
+    );
+    return;
+  }
+
+  // Network-first с откатом в кэш при офлайне: обновления на GitHub Pages видны сразу
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {
-      const cached = await cache.match(req);
-
-      const network = fetch(req)
-        .then((resp) => {
-          if (resp && resp.ok) cache.put(req, resp.clone());
-          return resp;
-        })
-        .catch(() => null);
-
-      if (cached) {
-        // Показываем сохранённое сразу, свежее — при следующем открытии
-        network.catch(() => {});
-        return cached;
+      try {
+        const resp = await fetch(req);
+        if (resp && resp.ok) cache.put(req, resp.clone());
+        return resp;
+      } catch {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        if (req.mode === "navigate") {
+          const shell = await cache.match("index.html");
+          if (shell) return shell;
+        }
+        return new Response("Нет сети", { status: 503, statusText: "Offline" });
       }
-
-      const resp = await network;
-      if (resp) return resp;
-
-      if (req.mode === "navigate") {
-        const shell = await cache.match("index.html");
-        if (shell) return shell;
-      }
-      return new Response("Нет сети", { status: 503, statusText: "Offline" });
     })
   );
 });

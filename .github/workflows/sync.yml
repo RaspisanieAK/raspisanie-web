@@ -1,0 +1,46 @@
+name: Обновление расписания
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: schedule-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить репозиторий
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Установить зависимости
+        working-directory: sync
+        run: npm install --omit=dev --no-audit --no-fund
+
+      - name: Скачать и разобрать расписание
+        working-directory: sync
+        run: node sync.mjs
+
+      - name: Сохранить изменения
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data
+          if git diff --cached --quiet; then
+            echo "Расписание не изменилось"
+          else
+            git commit -m "Расписание: $(date -u '+%d.%m %H:%M UTC')"
+            git push
+          fi
+          

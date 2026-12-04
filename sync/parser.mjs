@@ -1,10 +1,19 @@
-// Разбор PDF расписания Академического колледжа.
-// Порт логики Android-приложения (SchedulePdfParser.kt), версия парсера 3.
+// Разбор PDF расписания Академического колледжа (версия 4).
+// Полный порт SchedulePdfParser.kt из Android-приложения + улучшения:
+// 1) Разделение вертикальных дней и горизонтальных времён по ориентации глифов (не обрезает «10.15» → «00.15»).
+// 2) Склейка разорванных на 2–3 строки времён вида «09.20-\n10.05» (не утекают в название предмета).
+// 3) Сохранение обеих половин пары и перерыва внутри пары (breakStartTime, breakEndTime, breakMinutes, halves).
 
-export const PARSER_VERSION = 3;
+export const PARSER_VERSION = 4;
 export const DEFAULT_COLLEGE_ADDRESS = "Академический колледж";
 
 const TIME_PREFIX_REGEX = /^(\d{1,2})[.:](\d{2})\s*[-–—]\s*(\d{1,2})[.:](\d{2})/;
+const TIME_START_DASH_PREFIX = /^(\d{1,2})[.:](\d{2})\s*[-–—]/;
+const TIME_SINGLE_PREFIX = /^(\d{1,2})[.:](\d{2})(?![0-9.:])/;
+const TIME_END_CONT_REGEX = /^[-–—]?\s*(\d{1,2})[.:](\d{2})(?![0-9.:])/;
+const ONLY_DASH_REGEX = /^[-–—]+$/;
+const STRAY_TIME_ONLY_REGEX = /^(?:\d{1,2}[.:]\d{2}|[-–—]|\s)+$/;
+
 const DATE_REGEX = /(\d{2})\.(\d{2})/;
 const EXAM_NOTE_REGEX = /\(([^)]*(?:зач[её]т|экзамен|консультац|практик|дифф|контроль|пересдач|аттестац)[^)]*)\)/i;
 const SUBGROUP_REGEX = /\(([^)]*(?:подгрупп\S*|п\/г|группа\s*\d)[^)]*)\)/i;
@@ -26,6 +35,14 @@ const WEEKDAYS = [
 ];
 
 const norm = (s) => s.replace(/\s+/g, " ").trim();
+const toMinutes = (hh, mm) => (parseInt(hh, 10) || 0) * 60 + (parseInt(mm, 10) || 0);
+const fmtTime = (hh, mm) => String(parseInt(hh, 10)).padStart(2, "0") + ":" + String(parseInt(mm, 10)).padStart(2, "0");
+
+function isValidLessonTime(hh, mm) {
+  const h = parseInt(hh, 10);
+  const m = parseInt(mm, 10);
+  return h >= 7 && h <= 22 && m >= 0 && m <= 59;
+}
 
 // ───────────────────────── вспомогательные ─────────────────────────
 
@@ -72,10 +89,25 @@ function clusterRows(chars, yTol) {
   return rows.map((r) => r.chars);
 }
 
+function clusterColumns(chars, xTol) {
+  if (!chars.length) return [];
+  const sorted = [...chars].sort((a, b) => a.xMid - b.xMid || a.yMid - b.yMid);
+  const cols = [];
+  for (const c of sorted) {
+    const last = cols[cols.length - 1];
+    if (!last || Math.abs(c.xMid - last.x) > xTol) {
+      cols.push({ x: c.xMid, chars: [c] });
+    } else {
+      last.chars.push(c);
+      last.x = last.chars.reduce((a, cc) => a + cc.xMid, 0) / last.chars.length;
+    }
+  }
+  return cols.map((c) => c.chars);
+}
+
 function splitWords(chars, yTol, xGap) {
   const words = [];
   for (const row of clusterRows(chars, yTol)) {
-    // Пробелы в PDF занимают всю ширину промежутка — их нельзя учитывать при поиске стыков слов
     const cs = [...row].filter((c) => c.text.trim()).sort((a, b) => a.x0 - b.x0);
     if (!cs.length) continue;
     let seg = [cs[0]];
@@ -139,6 +171,61 @@ function groupWordsIntoSegments(words, segGap) {
   return result;
 }
 
+// Выделяет из строки только левый «временной» кластер символов (до первого большого зазора к предмету)
+function extractLeadingTimeCluster(sortedNonBlankChars, gapThreshold = 11.0) {
+  if (!sortedNonBlankChars.length) return [];
+  const out = [sortedNonBlankChars[0]];
+  for (let i = 1; i < sortedNonBlankChars.length; i++) {
+    const prev = out[out.length - 1];
+    const cur = sortedNonBlankChars[i];
+    if (cur.x0 - prev.x1 > gapThreshold) break;
+    out.push(cur);
+  }
+  return out;
+}
+
+function charsToIndexedString(chars) {
+  let joined = "";
+  const indexToChar = [];
+  for (const c of chars) {
+    for (const ch of c.text) {
+      joined += ch;
+      indexToChar.push(c);
+    }
+  }
+  return { joined, indexToChar };
+}
+
+function collectMatchedChars(indexToChar, startIdx, length) {
+  const matched = [];
+  const seen = new Set();
+  for (let i = startIdx; i < startIdx + length; i++) {
+    const c = indexToChar[i];
+    if (c && !seen.has(c.id)) {
+      seen.add(c.id);
+      matched.push(c);
+    }
+  }
+  return matched;
+}
+
+function makeTimeEntry(chars, mStartH, mStartM, mEndH, mEndM) {
+  const startMin = toMinutes(mStartH, mStartM);
+  const endMin = toMinutes(mEndH, mEndM);
+  return {
+    x0: Math.min(...chars.map((c) => c.x0)),
+    x1: Math.max(...chars.map((c) => c.x1)),
+    top: Math.min(...chars.map((c) => c.top)),
+    bottom: Math.max(...chars.map((c) => c.bottom)),
+    y: chars.reduce((a, c) => a + c.yMid, 0) / chars.length,
+    start: fmtTime(mStartH, mStartM),
+    end: fmtTime(mEndH, mEndM),
+    startMin,
+    endMin,
+    chars,
+  };
+}
+
 // ───────────────────────── разбор колонок ─────────────────────────
 
 function repairSplitParenthesis(subj, room) {
@@ -148,15 +235,28 @@ function repairSplitParenthesis(subj, room) {
     const closeIdx = room.indexOf(")");
     const leaked = room.slice(0, closeIdx + 1).trim();
     const rest = room.slice(closeIdx + 1).trim();
-    const joinNoSpace = subj && leaked && /[A-Za-zА-Яа-яЁё]/.test(subj.slice(-1)) && /[A-Za-zА-Яа-яЁё]/.test(leaked[0]);
+    const joinNoSpace =
+      subj &&
+      leaked &&
+      /[A-Za-zА-Яа-яЁё]/.test(subj.slice(-1)) &&
+      /[A-Za-zА-Яа-яЁё]/.test(leaked[0]);
     return [joinNoSpace ? subj + leaked : norm(subj + " " + leaked), rest];
   }
   return [subj, room];
 }
 
 function parseDayLabel(dChars, dayIndex) {
-  const bottomToTop = [...dChars].sort((a, b) => b.yMid - a.yMid).map((c) => c.text).join("").trim();
-  const topToBottom = [...dChars].sort((a, b) => a.yMid - b.yMid).map((c) => c.text).join("").trim();
+  // Группируем по вертикальным столбцам, чтобы многострочные вертикальные подписи
+  // («Понедельник» + «30.11» в соседних столбцах) не перемешивались при сортировке по Y.
+  const cols = clusterColumns(dChars, 5.5);
+  const bottomToTop = cols
+    .map((col) => [...col].sort((a, b) => b.yMid - a.yMid).map((c) => c.text).join("").trim())
+    .filter(Boolean)
+    .join(" ");
+  const topToBottom = cols
+    .map((col) => [...col].sort((a, b) => a.yMid - b.yMid).map((c) => c.text).join("").trim())
+    .filter(Boolean)
+    .join(" ");
 
   const chosen =
     [bottomToTop, topToBottom].find(
@@ -214,7 +314,12 @@ export function splitRoomAndAddress(rawRoom) {
     const match = raw.match(regex);
     if (match) {
       const roomNum = match[1].trim().replace(/[,.]+$/, "");
-      const addr = norm((raw.slice(0, match.index) + raw.slice(match.index + match[0].length)).replace(/^[\s,;]+|[\s,;]+$/g, ""));
+      const addr = norm(
+        (raw.slice(0, match.index) + raw.slice(match.index + match[0].length)).replace(
+          /^[\s,;]+|[\s,;]+$/g,
+          ""
+        )
+      );
       return [roomNum, addr];
     }
   }
@@ -228,10 +333,121 @@ export function splitRoomAndAddress(rawRoom) {
   return [raw, ""];
 }
 
-// ───────────────────────── разбор страницы ─────────────────────────
+// ───────────────────────── разбор колонки времени (1-строчные и 2–3-строчные интервалы) ─────────────────────────
 
-const toMinutes = (hh, mm) => (parseInt(hh, 10) || 0) * 60 + (parseInt(mm, 10) || 0);
-const fmtTime = (hh, mm) => String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
+function extractTimeLines(timeCandidates) {
+  const timeCharIds = new Set();
+  const timeLines = [];
+
+  const rawRows = clusterRows(timeCandidates, 3.2)
+    .map((row) => {
+      const sorted = [...row].filter((c) => c.text.trim()).sort((a, b) => a.x0 - b.x0);
+      if (!sorted.length) return null;
+      const lead = extractLeadingTimeCluster(sorted, 11.0);
+      const { joined: fullJoined, indexToChar: fullMap } = charsToIndexedString(sorted);
+      const { joined: leadJoined, indexToChar: leadMap } = charsToIndexedString(lead);
+      return {
+        sorted,
+        lead,
+        fullJoined,
+        fullMap,
+        leadJoined,
+        leadMap,
+        x0: lead[0].x0,
+        y: lead.reduce((a, c) => a + c.yMid, 0) / lead.length,
+        top: Math.min(...lead.map((c) => c.top)),
+        bottom: Math.max(...lead.map((c) => c.bottom)),
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.y - b.y);
+
+  const usedRows = new Set();
+
+  // Проход 1: классические однострочные интервалы «08.30-09.15» / «17.35-18.55»
+  for (let rIdx = 0; rIdx < rawRows.length; rIdx++) {
+    const r = rawRows[rIdx];
+    const m = r.fullJoined.match(TIME_PREFIX_REGEX);
+    if (!m) continue;
+    if (!isValidLessonTime(m[1], m[2]) || !isValidLessonTime(m[3], m[4])) continue;
+    const sMin = toMinutes(m[1], m[2]);
+    const eMin = toMinutes(m[3], m[4]);
+    if (eMin <= sMin || eMin - sMin > 130) continue;
+
+    const matched = collectMatchedChars(r.fullMap, m.index, m[0].length);
+    if (!matched.length) continue;
+
+    matched.forEach((c) => timeCharIds.add(c.id));
+    timeLines.push(makeTimeEntry(matched, m[1], m[2], m[3], m[4]));
+    usedRows.add(rIdx);
+  }
+
+  // Якорная X-координата колонки времени (чтобы не цеплять случайные цифры из предмета)
+  const timeAnchorX0 = timeLines.length
+    ? Math.min(...timeLines.map((t) => t.x0))
+    : rawRows.length
+    ? Math.min(...rawRows.map((r) => r.x0))
+    : 30;
+
+  // Проход 2: перенесённые на 2–3 строки интервалы вида «09.20-\n10.05» (в т.ч. без зазора до слова предмета)
+  for (let rIdx = 0; rIdx < rawRows.length; rIdx++) {
+    if (usedRows.has(rIdx)) continue;
+    const r1 = rawRows[rIdx];
+    if (Math.abs(r1.x0 - timeAnchorX0) > 22) continue;
+
+    const mStart = r1.fullJoined.match(TIME_START_DASH_PREFIX) || r1.fullJoined.match(TIME_SINGLE_PREFIX);
+    if (!mStart || !isValidLessonTime(mStart[1], mStart[2])) continue;
+    const sMin = toMinutes(mStart[1], mStart[2]);
+
+    // Ищем окончание интервала на следующей строке (или через строку с одиночным дефисом)
+    let matchedEndIdx = -1;
+    let dashRowIdx = -1;
+    let mEnd = null;
+
+    for (let nextIdx = rIdx + 1; nextIdx < Math.min(rawRows.length, rIdx + 4); nextIdx++) {
+      if (usedRows.has(nextIdx)) continue;
+      const rNext = rawRows[nextIdx];
+      if (rNext.y - r1.y > 22) break;
+      if (Math.abs(rNext.x0 - r1.x0) > 22) continue;
+
+      if (dashRowIdx === -1 && ONLY_DASH_REGEX.test(rNext.leadJoined)) {
+        dashRowIdx = nextIdx;
+        continue;
+      }
+
+      const cand = rNext.fullJoined.match(TIME_END_CONT_REGEX);
+      if (cand && isValidLessonTime(cand[1], cand[2])) {
+        const eMin = toMinutes(cand[1], cand[2]);
+        const dur = eMin - sMin;
+        if (dur >= 25 && dur <= 120) {
+          matchedEndIdx = nextIdx;
+          mEnd = cand;
+          break;
+        }
+      }
+    }
+
+    if (matchedEndIdx !== -1 && mEnd) {
+      const r2 = rawRows[matchedEndIdx];
+      const chars1 = collectMatchedChars(r1.fullMap, mStart.index, mStart[0].length);
+      const chars2 = collectMatchedChars(r2.fullMap, mEnd.index, mEnd[0].length);
+      const allChars = [...chars1, ...chars2];
+      if (dashRowIdx !== -1) {
+        allChars.push(...rawRows[dashRowIdx].lead);
+        usedRows.add(dashRowIdx);
+      }
+      allChars.forEach((c) => timeCharIds.add(c.id));
+      timeLines.push(makeTimeEntry(allChars, mStart[1], mStart[2], mEnd[1], mEnd[2]));
+      usedRows.add(rIdx);
+      usedRows.add(matchedEndIdx);
+    }
+  }
+
+  timeLines.sort((a, b) => a.y - b.y);
+  return { timeLines, timeCharIds };
+}
+
+// ───────────────────────── разбор страницы ─────────────────────────
 
 export function parsePageChars(chars, fallbackGroup, today = new Date()) {
   const headerWords = splitWords(chars.filter((c) => c.yMid < 60), 3.0, 8.0);
@@ -252,52 +468,40 @@ export function parsePageChars(chars, fallbackGroup, today = new Date()) {
   const bodyChars = chars.filter((c) => c.yMid > tableTop);
   if (!bodyChars.length) return { group: detectedGroup, days: [] };
 
-  const xDayEnd = timeHeader ? Math.min(42, Math.max(26, timeHeader.x0 - 16)) : 34;
-  const dayColChars = bodyChars.filter((c) => c.xMid < xDayEnd);
+  // Разделение колонки дней и колонки времени:
+  // Приоритет — ориентация глифов (вертикальные названия дней слева никогда не съедают «1» у «10.15»).
+  const leftZoneLimit = timeHeader ? Math.min(68, Math.max(36, timeHeader.x0 + 12)) : 52;
+  const verticalDayChars = bodyChars.filter((c) => c.isVertical && c.xMid < leftZoneLimit);
 
-  const timeScanLimitX = timeHeader ? Math.min(145, Math.max(100, timeHeader.x1 + 45)) : 120;
-  const timeCandidates = bodyChars.filter((c) => c.xMid >= xDayEnd && c.xMid < timeScanLimitX);
-  const timeCharIds = new Set();
-  const timeLines = [];
+  let dayColChars;
+  let dayCharIds;
+  let xTimeMin;
 
-  for (const row of clusterRows(timeCandidates, 3.2)) {
-    const sorted = [...row].sort((a, b) => a.x0 - b.x0).filter((c) => c.text.trim());
-    if (!sorted.length) continue;
-
-    let joined = "";
-    const indexToChar = [];
-    for (const c of sorted) {
-      for (const ch of c.text) {
-        joined += ch;
-        indexToChar.push(c);
-      }
-    }
-    const match = joined.match(TIME_PREFIX_REGEX);
-    if (!match) continue;
-    const matched = [];
-    for (let i = match.index; i < match.index + match[0].length; i++) {
-      const c = indexToChar[i];
-      if (c && !matched.some((m) => m.id === c.id)) matched.push(c);
-    }
-    if (!matched.length) continue;
-
-    matched.forEach((c) => timeCharIds.add(c.id));
-    timeLines.push({
-      x0: Math.min(...matched.map((c) => c.x0)),
-      x1: Math.max(...matched.map((c) => c.x1)),
-      top: Math.min(...matched.map((c) => c.top)),
-      bottom: Math.max(...matched.map((c) => c.bottom)),
-      y: matched.reduce((a, c) => a + c.yMid, 0) / matched.length,
-      text: match[0],
-    });
+  if (verticalDayChars.length >= 3) {
+    dayColChars = verticalDayChars;
+    dayCharIds = new Set(verticalDayChars.map((c) => c.id));
+    const maxDayX = Math.max(...verticalDayChars.map((c) => c.x1));
+    xTimeMin = Math.max(0, maxDayX - 2);
+  } else {
+    const xDayEnd = timeHeader ? Math.min(38, Math.max(22, timeHeader.x0 - 18)) : 32;
+    dayColChars = bodyChars.filter((c) => c.xMid < xDayEnd);
+    dayCharIds = new Set(dayColChars.map((c) => c.id));
+    xTimeMin = xDayEnd;
   }
 
-  timeLines.sort((a, b) => a.y - b.y);
+  const timeScanLimitX = timeHeader ? Math.min(150, Math.max(105, timeHeader.x1 + 48)) : 125;
+  const timeCandidates = bodyChars.filter(
+    (c) => !dayCharIds.has(c.id) && !c.isVertical && c.xMid >= xTimeMin && c.xMid < timeScanLimitX
+  );
+
+  const { timeLines, timeCharIds } = extractTimeLines(timeCandidates);
   if (!timeLines.length) return { group: detectedGroup, days: [] };
 
   const maxTimeX1 = Math.max(...timeLines.map((t) => t.x1));
 
-  const contentChars = bodyChars.filter((c) => c.xMid >= xDayEnd && !timeCharIds.has(c.id));
+  const contentChars = bodyChars.filter(
+    (c) => !dayCharIds.has(c.id) && !timeCharIds.has(c.id) && !c.isVertical
+  );
   const contentRows = clusterRows(contentChars, 3.2);
 
   const rowWordLists = contentRows.map((r) => splitIntoWords(r, 2.0)).filter((w) => w.length);
@@ -322,12 +526,6 @@ export function parsePageChars(chars, fallbackGroup, today = new Date()) {
     xRoomStart = 332;
   }
 
-  if (process.env.DEBUG_PARSER) {
-    console.error("xDayEnd", xDayEnd, "maxTimeX1", maxTimeX1, "minAllowedRoomX", minAllowedRoomX,
-      "audAnchorX", audAnchorX, "xRoomStart", xRoomStart, "detectedRoomXs", detectedRoomXs.slice(0, 5),
-      "timeLines", timeLines.length, "rows", rowWordLists.length);
-  }
-
   const subjLines = [];
   const roomLines = [];
 
@@ -350,46 +548,54 @@ export function parsePageChars(chars, fallbackGroup, today = new Date()) {
     if (r) roomLines.push(r);
   }
 
-  // Склейка половин 45-минутных пар в целые пары
+  // Склейка двух половин 45-минутных пар с сохранением перерыва внутри пары
   const slots = [];
   let i = 0;
   while (i < timeLines.length) {
     const t1 = timeLines[i];
-    const m1 = t1.text.trim().match(TIME_PREFIX_REGEX);
-    if (!m1) { i++; continue; }
-    const s1 = toMinutes(m1[1], m1[2]);
-    const e1 = toMinutes(m1[3], m1[4]);
+    const s1 = t1.startMin;
+    const e1 = t1.endMin;
     const d1 = e1 - s1;
 
     if (i + 1 < timeLines.length) {
       const t2 = timeLines[i + 1];
-      const m2 = t2.text.trim().match(TIME_PREFIX_REGEX);
-      if (m2) {
-        const s2 = toMinutes(m2[1], m2[2]);
-        const e2 = toMinutes(m2[3], m2[4]);
-        const d2 = e2 - s2;
-        const breakGap = s2 - e1;
-        if (d1 >= 30 && d1 <= 52 && d2 >= 30 && d2 <= 52 && breakGap >= 0 && breakGap <= 10) {
-          slots.push({
-            start: fmtTime(m1[1], m1[2]),
-            end: fmtTime(m2[3], m2[4]),
-            startMin: s1,
-            endMin: e2,
-            top: t1.top,
-            bottom: t2.bottom,
-            y: (t1.top + t2.bottom) / 2,
-          });
-          i += 2;
-          continue;
-        }
+      const s2 = t2.startMin;
+      const e2 = t2.endMin;
+      const d2 = e2 - s2;
+      const breakGap = s2 - e1;
+
+      if (d1 >= 30 && d1 <= 52 && d2 >= 30 && d2 <= 52 && breakGap >= 0 && breakGap <= 10) {
+        slots.push({
+          start: t1.start,
+          end: t2.end,
+          startMin: s1,
+          endMin: e2,
+          halves: [`${t1.start}–${t1.end}`, `${t2.start}–${t2.end}`],
+          breakStartTime: breakGap > 0 ? t1.end : null,
+          breakEndTime: breakGap > 0 ? t2.start : null,
+          breakStartMinutes: breakGap > 0 ? e1 : null,
+          breakEndMinutes: breakGap > 0 ? s2 : null,
+          breakMinutes: breakGap > 0 ? breakGap : 0,
+          top: t1.top,
+          bottom: t2.bottom,
+          y: (t1.top + t2.bottom) / 2,
+        });
+        i += 2;
+        continue;
       }
     }
 
     slots.push({
-      start: fmtTime(m1[1], m1[2]),
-      end: fmtTime(m1[3], m1[4]),
+      start: t1.start,
+      end: t1.end,
       startMin: s1,
       endMin: e1,
+      halves: null,
+      breakStartTime: null,
+      breakEndTime: null,
+      breakStartMinutes: null,
+      breakEndMinutes: null,
+      breakMinutes: 0,
       top: t1.top,
       bottom: t1.bottom,
       y: t1.y,
@@ -397,7 +603,7 @@ export function parsePageChars(chars, fallbackGroup, today = new Date()) {
     i += 1;
   }
 
-  // Разбиение на дни: новый день начинается, когда время "прыгает" назад
+  // Разбиение на дни: новый день начинается, когда время «прыгает» назад
   const daySlotGroups = [];
   for (const slot of slots) {
     const lastGroup = daySlotGroups[daySlotGroups.length - 1];
@@ -425,15 +631,24 @@ export function parsePageChars(chars, fallbackGroup, today = new Date()) {
       const yHi = sIdx + 1 < daySlots.length ? (sl.bottom + daySlots[sIdx + 1].top) / 2 : sl.bottom + 5;
 
       let rawSubject = norm(
-        subjLines.filter((l) => l.y >= yLo && l.y <= yHi).sort((a, b) => a.y - b.y).map((l) => l.text).join(" ")
+        subjLines
+          .filter((l) => l.y >= yLo && l.y <= yHi)
+          .sort((a, b) => a.y - b.y)
+          .map((l) => l.text)
+          .join(" ")
       );
       let rawRoom = norm(
-        roomLines.filter((l) => l.y >= yLo && l.y <= yHi).sort((a, b) => a.y - b.y).map((l) => l.text).join(" ")
+        roomLines
+          .filter((l) => l.y >= yLo && l.y <= yHi)
+          .sort((a, b) => a.y - b.y)
+          .map((l) => l.text)
+          .join(" ")
       );
 
       [rawSubject, rawRoom] = repairSplitParenthesis(rawSubject, rawRoom);
 
-      if (!rawSubject && !rawRoom) continue;
+      // Отсекаем пустые строки и случайный «шум» из одних цифр времени без предмета
+      if ((!rawSubject || STRAY_TIME_ONLY_REGEX.test(rawSubject)) && !rawRoom) continue;
 
       let examNote = null;
       let subgroupNote = null;
@@ -448,7 +663,7 @@ export function parsePageChars(chars, fallbackGroup, today = new Date()) {
         ? ""
         : DEFAULT_COLLEGE_ADDRESS;
 
-      lessons.push({
+      const lesson = {
         pairNumber: sIdx + 1,
         startTime: sl.start,
         endTime: sl.end,
@@ -460,7 +675,21 @@ export function parsePageChars(chars, fallbackGroup, today = new Date()) {
         roomNumber: roomNum,
         address: finalAddress,
         rawRoom,
-      });
+      };
+
+      // Добавляем поля перерыва внутри пары, если пара разобрана из двух половин
+      if (sl.halves) {
+        lesson.halves = sl.halves;
+      }
+      if (sl.breakMinutes > 0) {
+        lesson.breakStartTime = sl.breakStartTime;
+        lesson.breakEndTime = sl.breakEndTime;
+        lesson.breakStartMinutes = sl.breakStartMinutes;
+        lesson.breakEndMinutes = sl.breakEndMinutes;
+        lesson.breakMinutes = sl.breakMinutes;
+      }
+
+      lessons.push(lesson);
     }
 
     days.push({ dayName, shortDayName: shortDay, dateStr, isoDate, lessons });
@@ -470,7 +699,7 @@ export function parsePageChars(chars, fallbackGroup, today = new Date()) {
 }
 
 /**
- * Основная точка входа: текст страниц PDF (массив массивов CharBox) -> расписание.
+ * Основная точка входа: массив страниц PDF (массив массивов CharBox) -> расписание.
  */
 export function parsePdfPages(pagesChars, fallbackGroup = "", today = new Date()) {
   const allDays = [];

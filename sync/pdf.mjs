@@ -1,5 +1,6 @@
-// Достаёт из PDF отдельные символы с координатами — как PDFTextStripper в Android-приложении.
-// Учитывает повёрнутый текст (названия дней в расписании нарисованы вертикально).
+// Достаёт из PDF отдельные символы с координатами и ориентацией — как PDFTextStripper в Android-приложении.
+// Помечает вертикальный текст (названия дней в расписании АК нарисованы вертикально),
+// чтобы парсер никогда не путал их с цифрами времени в соседней колонке.
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 
 export async function extractPages(data) {
@@ -24,27 +25,27 @@ export async function extractPages(data) {
       if (!str) continue;
       const [a, b, c, d, e, f] = item.transform;
 
-      // Направление строки и направление "вверх" глифа в координатах страницы
+      // Направление строки и направление «вверх» глифа в координатах страницы
       const len = Math.hypot(a, b) || 1;
       const dx = a / len;
       const dy = b / len;
       const plen = Math.hypot(c, d) || 1;
       const ux = c / plen;
       const uy = d / plen;
+      const isVertical = Math.abs(dy) > Math.abs(dx);
 
-      const h = Math.max(item.height || (plen * 1), 4);
-      const w = Math.max(item.width || 1, 1);
+      const h = Math.max(item.height || plen, 4);
+      const w = Math.max(item.width || len * str.length * 0.5, 1);
       const per = w / Math.max(str.length, 1);
 
       for (let k = 0; k < str.length; k++) {
         const s0 = per * k;
         const s1 = per * (k + 1);
-        // Точки вдоль строки
         const ax = e + dx * s0;
         const ay = f + dy * s0;
         const bx = e + dx * s1;
         const by = f + dy * s1;
-        // Вторая сторона глифа — по высоте
+
         const corners = [
           [ax, ay],
           [bx, by],
@@ -67,6 +68,7 @@ export async function extractPages(data) {
           bottom,
           xMid: (x0 + x1) / 2,
           yMid: (top + bottom) / 2,
+          isVertical,
           text: str[k],
         });
       }

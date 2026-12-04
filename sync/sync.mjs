@@ -163,7 +163,7 @@ async function main() {
   if (!changed) {
     try {
       const prev = JSON.parse(readFileSync(indexPath, "utf8"));
-      if (prev.generatedAt) generatedAt = prev.generatedAt;
+      if (prev.generatedAt && prev.parserVersion === PARSER_VERSION) generatedAt = prev.generatedAt;
     } catch {
       /* ignore */
     }

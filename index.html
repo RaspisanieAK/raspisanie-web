@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="auto">
+<html lang="ru" data-theme="auto" data-emblem="subtle" data-anim="normal">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -13,14 +13,17 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2704" />
 </head>
 <body>
-  <!-- Атмосферный многослойный фон для преломления Liquid Glass -->
+  <!-- Атмосферный фон Liquid Glass + оригинальный герб Академического колледжа -->
   <div class="ambient-bg" aria-hidden="true">
     <span class="ambient-orb orb-1"></span>
     <span class="ambient-orb orb-2"></span>
     <span class="ambient-orb orb-3"></span>
+    <div class="emblem-wrap">
+      <img class="emblem-img" src="icons/emblem-ak.png" alt="" width="340" height="202" decoding="async" />
+    </div>
   </div>
 
   <div id="app">
@@ -31,25 +34,26 @@
           <span class="head-title-line">
             <span id="groupName" class="large-title">Расписание</span>
             <span class="chev-badge" aria-hidden="true">
-              <svg class="sf-icon chev" viewBox="0 0 24 24"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg>
+              <svg class="sf-icon chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg>
             </span>
           </span>
           <span class="head-meta">
-            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusDot" class="status-dot" aria-hidden="true"></span>
             <span id="updatedAt">загрузка…</span>
+            <span class="beta-tag">1.0.0-beta</span>
           </span>
         </button>
 
         <div class="glass-pill" role="toolbar" aria-label="Действия">
           <button class="pill-btn js-refresh" type="button" aria-label="Обновить расписание">
-            <svg class="sf-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="sf-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20 12a8 8 0 1 1-2.34-5.66"/>
               <path d="M20 4.5v4.8h-4.8"/>
             </svg>
           </button>
           <span class="pill-divider" aria-hidden="true"></span>
           <button class="pill-btn js-menu" type="button" aria-label="Настройки">
-            <svg class="sf-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="sf-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 7h16"/>
               <path d="M4 12h16"/>
               <path d="M4 17h16"/>
@@ -60,25 +64,28 @@
           </button>
         </div>
       </div>
+
+      <!-- Быстрые закладки избранных групп (показывается, если добавлено >= 2 групп) -->
+      <div id="favStrip" class="fav-strip" hidden aria-label="Избранные группы"></div>
     </header>
 
-    <!-- Плавающая стеклянная панель при прокрутке (iOS 27 Floating Glass Bar) -->
+    <!-- Плавающая стеклянная панель при прокрутке (iOS 27 Detached Floating Island) -->
     <div id="compact" class="compact" aria-hidden="true">
       <button class="compact-group glass-capsule js-groups" type="button" aria-label="Выбрать группу">
         <span id="compactName">Расписание</span>
-        <svg class="sf-icon chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg>
+        <svg class="sf-icon chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg>
       </button>
 
       <div class="glass-pill small" role="toolbar" aria-label="Действия">
         <button class="pill-btn js-refresh" type="button" aria-label="Обновить расписание">
-          <svg class="sf-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <svg class="sf-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 12a8 8 0 1 1-2.34-5.66"/>
             <path d="M20 4.5v4.8h-4.8"/>
           </svg>
         </button>
         <span class="pill-divider" aria-hidden="true"></span>
         <button class="pill-btn js-menu" type="button" aria-label="Настройки">
-          <svg class="sf-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <svg class="sf-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 7h16"/>
             <path d="M4 12h16"/>
             <path d="M4 17h16"/>
@@ -101,33 +108,35 @@
 
   <footer class="page-footer">
     <div class="footer-row">
-      <span>Расписание АК</span>
-      <span class="footer-sep" aria-hidden="true">•</span>
+      <button id="btnBetaFooter" class="footer-link" type="button">Расписание АК • 1.0.0-beta</button>
+      <span aria-hidden="true">•</span>
+      <a href="https://t.me/raspisanieAK" target="_blank" rel="noopener">Канал</a>
+      <span aria-hidden="true">•</span>
       <a href="https://github.com/RaspisanieAK/raspisanie-web" target="_blank" rel="noopener">GitHub</a>
     </div>
   </footer>
 
-  <!-- Подсказка установки PWA на iOS -->
+  <!-- Подсказка установки PWA на iPhone (Safari) -->
   <div id="installHint" class="install-hint" hidden>
     <div class="install-hint-icon" aria-hidden="true">
-      <svg class="sf-icon" viewBox="0 0 24 24">
+      <svg class="sf-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 15V4"/>
         <path d="m8 8 4-4 4 4"/>
         <path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
       </svg>
     </div>
     <div class="install-hint-body">
-      <strong>На экран «Домой»</strong>
-      <p>Нажми «Поделиться» в Safari и выбери «На экран Домой» — откроется как нативное приложение.</p>
+      <strong>Установи как приложение</strong>
+      <p>Нажми «Поделиться» внизу Safari → «На экран Домой».</p>
     </div>
     <button id="installClose" class="install-close" type="button" aria-label="Закрыть">
-      <svg class="sf-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>
+      <svg class="sf-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>
     </button>
   </div>
 
   <div id="backdrop" class="backdrop" hidden></div>
 
-  <!-- Лист выбора группы -->
+  <!-- Лист 1: Выбор группы -->
   <section id="sheetGroups" class="sheet" hidden aria-label="Выбор группы">
     <div class="sheet-grabber" aria-hidden="true"></div>
     <div class="sheet-head">
@@ -136,20 +145,20 @@
     </div>
     <div class="search-wrap">
       <div class="search-box">
-        <svg class="sf-icon search-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <svg class="sf-icon search-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="6.5"/>
           <path d="m16 16 4.2 4.2"/>
         </svg>
-        <input id="groupSearch" class="search" type="search" placeholder="Поиск группы" autocomplete="off" />
+        <input id="groupSearch" class="search" type="search" placeholder="Поиск среди всех групп…" autocomplete="off" />
         <button id="searchClear" class="search-clear" type="button" aria-label="Очистить" hidden>
-          <svg class="sf-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l8 8M16 8l-8 8"/></svg>
+          <svg class="sf-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l8 8M16 8l-8 8"/></svg>
         </button>
       </div>
     </div>
     <div id="groupList" class="group-list"></div>
   </section>
 
-  <!-- Лист настроек -->
+  <!-- Лист 2: Настройки -->
   <section id="sheetMenu" class="sheet" hidden aria-label="Настройки">
     <div class="sheet-grabber" aria-hidden="true"></div>
     <div class="sheet-head">
@@ -157,7 +166,7 @@
       <button class="sheet-close" data-close type="button">Готово</button>
     </div>
     <div class="sheet-content">
-      <div class="section-label">Оформление</div>
+      <div class="section-label">Тема оформления</div>
       <div class="seg" id="segTheme" role="radiogroup" aria-label="Тема">
         <span class="seg-thumb" aria-hidden="true"></span>
         <button data-theme-val="auto" type="button">Авто</button>
@@ -172,54 +181,114 @@
         <button data-sub-val="1" type="button">1-я</button>
         <button data-sub-val="2" type="button">2-я</button>
       </div>
+      <p class="field-hint">Пары другой подгруппы скрываются в списке, Live-баннере и при экспорте. Общие пары остаются.</p>
 
-      <div class="section-label">Действия и ссылки</div>
+      <div class="section-label">Эмблема колледжа на фоне</div>
+      <div class="seg" id="segEmblem" role="radiogroup" aria-label="Эмблема">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button data-emblem-val="off" type="button">Выкл</button>
+        <button data-emblem-val="subtle" type="button">Ненавязчиво</button>
+        <button data-emblem-val="bright" type="button">Ярче</button>
+      </div>
+
+      <div class="section-label">Анимации</div>
+      <div class="seg" id="segAnim" role="radiogroup" aria-label="Скорость анимаций">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button data-anim-val="smooth" type="button">Плавно</button>
+        <button data-anim-val="normal" type="button">Стандарт</button>
+        <button data-anim-val="fast" type="button">Быстро</button>
+      </div>
+
+      <div class="section-label">Расписание и инструменты</div>
       <div class="menu-rows">
         <button class="menu-row js-refresh" type="button">
           <span class="menu-row-ico blue">
-            <svg class="sf-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="sf-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20 12a8 8 0 1 1-2.34-5.66"/>
               <path d="M20 4.5v4.8h-4.8"/>
             </svg>
           </span>
           <span class="menu-row-text">Обновить расписание</span>
-          <svg class="sf-icon row-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg>
+          <svg class="sf-icon row-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg>
         </button>
-        <a class="menu-row" href="https://t.me/raspisanieAK" target="_blank" rel="noopener">
+
+        <button id="btnOpenPdf" class="menu-row" type="button">
+          <span class="menu-row-ico red">
+            <svg class="sf-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6.5 3.5h7.5L19 8.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-14.5A1.5 1.5 0 0 1 6.5 3.5z"/>
+              <path d="M14 3.5V8.5h5"/>
+              <path d="M8.5 13.5h7"/>
+              <path d="M8.5 17h4.5"/>
+            </svg>
+          </span>
+          <span class="menu-row-text">Оригинал PDF с сайта</span>
+          <svg class="sf-icon row-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg>
+        </button>
+
+        <button id="btnReplayOnboarding" class="menu-row" type="button">
+          <span class="menu-row-ico orange">
+            <svg class="sf-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5"/>
+              <path d="M12 11v5"/>
+              <circle cx="12" cy="8" r="0.7" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="menu-row-text">Как пользоваться и установка</span>
+          <svg class="sf-icon row-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg>
+        </button>
+      </div>
+
+      <div class="section-label">О приложении</div>
+      <div class="menu-rows">
+        <button id="btnOpenBeta" class="menu-row" type="button">
           <span class="menu-row-ico indigo">
-            <svg class="sf-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="sf-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
+              <path d="M12 12 20 7.5"/>
+              <path d="M12 12v9"/>
+              <path d="M12 12 4 7.5"/>
+            </svg>
+          </span>
+          <span class="menu-row-text">Бета-тест и баг-репорт</span>
+          <svg class="sf-icon row-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg>
+        </button>
+
+        <a class="menu-row" href="https://t.me/raspisanieAK" target="_blank" rel="noopener">
+          <span class="menu-row-ico blue">
+            <svg class="sf-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20.5 4.8 3.6 11.4c-.8.3-.8 1.4 0 1.7l4.4 1.5 1.8 4.8c.3.7 1.2.8 1.7.2l2.6-2.9 4.2 3.1c.6.4 1.5.1 1.7-.7l2.5-13c.2-.9-.7-1.6-1.5-1.3z"/>
             </svg>
           </span>
           <span class="menu-row-text">Канал обновлений</span>
-          <svg class="sf-icon row-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg>
+          <svg class="sf-icon row-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg>
         </a>
+
         <a class="menu-row" href="https://t.me/CleanSZ" target="_blank" rel="noopener">
           <span class="menu-row-ico teal">
-            <svg class="sf-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="sf-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="8.5" r="3.5"/>
               <path d="M5.5 19.2c1.2-3 3.7-4.5 6.5-4.5s5.3 1.5 6.5 4.5"/>
             </svg>
           </span>
-          <span class="menu-row-text">Автор: @CleanSZ</span>
-          <svg class="sf-icon row-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg>
+          <span class="menu-row-text">Создатель: @CleanSZ</span>
+          <svg class="sf-icon row-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg>
         </a>
       </div>
 
-      <p class="menu-foot">Расписание загружается с сайта Академического колледжа и обновляется каждый час. Заметки сохраняются локально на этом устройстве.</p>
+      <p class="menu-foot">Расписание загружается с сайта Академического колледжа и обновляется автоматически каждый час. Заметки и настройки хранятся только на этом устройстве.</p>
     </div>
   </section>
 
-  <!-- Лист заметки к паре -->
-  <section id="sheetNote" class="sheet" hidden aria-label="Заметка">
+  <!-- Лист 3: Заметка к паре -->
+  <section id="sheetNote" class="sheet" hidden aria-label="Заметка к паре">
     <div class="sheet-grabber" aria-hidden="true"></div>
     <div class="sheet-head">
-      <span class="sheet-title" id="noteTitle">Заметка</span>
+      <span class="sheet-title" id="noteTitle">Заметка к паре</span>
       <button class="sheet-close" data-close type="button">Готово</button>
     </div>
     <div class="sheet-content">
       <div id="noteSubject" class="note-subject"></div>
-      <textarea id="noteText" class="note-input" rows="4" placeholder="Например: взять кодекс, тетрадь или подготовить доклад"></textarea>
+      <textarea id="noteText" class="note-input" rows="4" placeholder="Например: принести кодекс, сдать реферат…"></textarea>
       <div class="note-actions">
         <button id="noteDelete" class="btn-danger" type="button" hidden>Удалить</button>
         <button id="noteSave" class="btn-primary" type="button">Сохранить</button>
@@ -227,8 +296,34 @@
     </div>
   </section>
 
+  <!-- Лист 5: Поделиться расписанием (ShareDaySheet) -->
+  <section id="sheetShare" class="sheet" hidden aria-label="Поделиться расписанием">
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <span class="sheet-title">Поделиться</span>
+      <button class="sheet-close" data-close type="button">Готово</button>
+    </div>
+    <div id="shareBody" class="sheet-content"></div>
+  </section>
+
+  <!-- Лист 6: О бета-версии и баг-репорт -->
+  <section id="sheetBeta" class="sheet" hidden aria-label="О бета-версии">
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <span class="sheet-title">Версия 1.0.0-beta</span>
+      <button class="sheet-close" data-close type="button">Понятно</button>
+    </div>
+    <div id="betaBody" class="sheet-content"></div>
+  </section>
+
+  <!-- Лист 7: Онбординг при первом запуске -->
+  <section id="sheetOnboarding" class="sheet sheet-tall" hidden aria-label="Добро пожаловать">
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <div id="onboardingBody" class="sheet-content"></div>
+  </section>
+
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=2704"></script>
 </body>
 </html>

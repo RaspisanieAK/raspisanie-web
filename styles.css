@@ -1,16 +1,16 @@
 /* ==========================================================================
-   Расписание АК — iOS 27 Liquid Glass Design System
-   Светлая и тёмная адаптивные темы, многослойное стекло, концентрическая геометрия
+   Расписание АК — iOS 27 Liquid Glass Design System (for iPhone & PWA)
+   Оптическое многослойное стекло, оригинальный герб АК, адаптивные темы
    ========================================================================== */
 
 :root {
-  /* Холст и типографика */
+  /* Холст и типографика (Светлая тема iOS 27) */
   --bg: #f2f4f8;
   --text: #0b0d12;
   --text-secondary: rgba(24, 28, 38, 0.58);
-  --text-tertiary: rgba(24, 28, 38, 0.36);
+  --text-tertiary: rgba(24, 28, 38, 0.38);
 
-  /* Системные акценты Apple iOS 27 */
+  /* Системные акценты Apple iOS */
   --blue: #007aff;
   --blue-soft: rgba(0, 122, 255, 0.13);
   --green: #28c750;
@@ -20,24 +20,25 @@
   --red: #ff3b30;
   --red-soft: rgba(255, 59, 48, 0.13);
   --indigo: #5856d6;
+  --indigo-soft: rgba(88, 86, 214, 0.13);
   --teal: #30b0c7;
+  --teal-soft: rgba(48, 176, 199, 0.14);
+  --purple: #af52de;
 
-  /* Liquid Glass — оптические слои (Светлая тема) */
-  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.58) 100%);
-  --glass-bg-solid: rgba(255, 255, 255, 0.74);
-  --glass-pill-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.64) 100%);
-  --glass-sheet-bg: rgba(246, 248, 252, 0.84);
-  --glass-row-bg: rgba(255, 255, 255, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.88);
+  /* Liquid Glass — оптические слои */
+  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.62) 100%);
+  --glass-pill-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.66) 100%);
+  --glass-sheet-bg: rgba(245, 247, 252, 0.88);
+  --glass-row-bg: rgba(255, 255, 255, 0.76);
   --glass-ring: rgba(15, 23, 42, 0.06);
   --glass-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.94),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
     inset 0 -0.5px 0 0 rgba(15, 23, 42, 0.05),
     0 10px 30px -10px rgba(15, 23, 42, 0.10),
     0 1px 3px rgba(15, 23, 42, 0.04);
   --glass-pill-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.75),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.78),
     0 8px 24px -6px rgba(15, 23, 42, 0.12),
     0 1px 2px rgba(15, 23, 42, 0.05);
   --glass-sheet-shadow:
@@ -50,43 +51,57 @@
   --fill: rgba(118, 124, 138, 0.11);
   --fill-strong: rgba(118, 124, 138, 0.18);
   --seg-track: rgba(118, 124, 138, 0.12);
-  --seg-thumb-bg: rgba(255, 255, 255, 0.94);
+  --seg-thumb-bg: rgba(255, 255, 255, 0.95);
   --seg-thumb-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 1),
     0 3px 10px rgba(15, 23, 42, 0.10),
     0 1px 2px rgba(15, 23, 42, 0.05);
 
   /* Live Activity стекло */
-  --live-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(232, 246, 255, 0.72) 55%, rgba(230, 250, 238, 0.74) 100%);
-  --live-upcoming-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(232, 242, 255, 0.76) 100%);
+  --live-ongoing-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(230, 246, 255, 0.76) 55%, rgba(226, 250, 236, 0.78) 100%);
+  --live-upcoming-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(230, 241, 255, 0.78) 100%);
+  --live-nextday-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(240, 236, 255, 0.74) 100%);
   --live-track: rgba(0, 122, 255, 0.14);
-  --live-tick: rgba(255, 255, 255, 0.92);
+  --live-tick: rgba(255, 255, 255, 0.94);
 
-  /* Атмосферный фон */
+  /* Атмосферный фон и герб */
   --orb-1: rgba(0, 122, 255, 0.14);
   --orb-2: rgba(94, 92, 230, 0.10);
-  --orb-3: rgba(52, 199, 89, 0.07);
+  --orb-3: rgba(40, 199, 80, 0.07);
+  --emblem-opacity: 0.08;
+  --emblem-filter: saturate(0.75);
 
   /* Toast */
-  --toast-bg: rgba(20, 22, 28, 0.82);
+  --toast-bg: rgba(20, 22, 28, 0.86);
   --toast-text: #ffffff;
 
-  /* Кривые пружин iOS 27 */
+  /* Кривые пружин iOS 27 и масштаб скорости */
   --spring: cubic-bezier(0.22, 1, 0.36, 1);
   --spring-pop: cubic-bezier(0.34, 1.48, 0.64, 1);
+  --anim-scale: 1;
 
-  /* Шрифт и безопасные зоны */
+  /* Шрифт и безопасные зоны iPhone */
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Режимы скорости анимаций */
+html[data-anim="smooth"] { --anim-scale: 1.35; }
+html[data-anim="normal"] { --anim-scale: 1; }
+html[data-anim="fast"]   { --anim-scale: 0.55; }
+
+/* Режимы герба колледжа на фоне */
+html[data-emblem="off"]    { --emblem-opacity: 0; }
+html[data-emblem="subtle"] { --emblem-opacity: 0.075; }
+html[data-emblem="bright"] { --emblem-opacity: 0.17; }
+
 /* Тёмная тема — явная и системная auto (100% синхронные токены) */
 html[data-theme="dark"] {
   --bg: #05070b;
   --text: #f6f8fc;
-  --text-secondary: rgba(235, 240, 250, 0.56);
-  --text-tertiary: rgba(235, 240, 250, 0.34);
+  --text-secondary: rgba(235, 240, 250, 0.58);
+  --text-tertiary: rgba(235, 240, 250, 0.36);
 
   --blue: #0a84ff;
   --blue-soft: rgba(10, 132, 255, 0.20);
@@ -97,15 +112,16 @@ html[data-theme="dark"] {
   --red: #ff453a;
   --red-soft: rgba(255, 69, 58, 0.18);
   --indigo: #5e5ce6;
+  --indigo-soft: rgba(94, 92, 230, 0.22);
   --teal: #40c8e0;
+  --teal-soft: rgba(64, 200, 224, 0.18);
+  --purple: #bf5af2;
 
-  --glass-bg: linear-gradient(180deg, rgba(44, 47, 58, 0.56) 0%, rgba(24, 26, 34, 0.52) 100%);
-  --glass-bg-solid: rgba(30, 32, 40, 0.66);
-  --glass-pill-bg: linear-gradient(180deg, rgba(54, 58, 70, 0.68) 0%, rgba(30, 32, 40, 0.62) 100%);
-  --glass-sheet-bg: rgba(22, 24, 30, 0.82);
-  --glass-row-bg: rgba(44, 46, 56, 0.54);
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-ring: rgba(255, 255, 255, 0.08);
+  --glass-bg: linear-gradient(180deg, rgba(44, 47, 58, 0.58) 0%, rgba(24, 26, 34, 0.54) 100%);
+  --glass-pill-bg: linear-gradient(180deg, rgba(56, 60, 72, 0.70) 0%, rgba(30, 32, 40, 0.64) 100%);
+  --glass-sheet-bg: rgba(22, 24, 30, 0.86);
+  --glass-row-bg: rgba(44, 46, 56, 0.56);
+  --glass-ring: rgba(255, 255, 255, 0.09);
   --glass-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.20),
     inset 0 0 0 0.5px rgba(255, 255, 255, 0.08),
@@ -123,21 +139,23 @@ html[data-theme="dark"] {
   --fill: rgba(140, 148, 168, 0.16);
   --fill-strong: rgba(140, 148, 168, 0.26);
   --seg-track: rgba(140, 148, 168, 0.16);
-  --seg-thumb-bg: rgba(88, 92, 108, 0.68);
+  --seg-thumb-bg: rgba(90, 94, 110, 0.72);
   --seg-thumb-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.26),
     0 4px 12px rgba(0, 0, 0, 0.42);
 
-  --live-bg: linear-gradient(155deg, rgba(28, 52, 74, 0.68) 0%, rgba(18, 36, 48, 0.62) 60%, rgba(18, 46, 36, 0.62) 100%);
-  --live-upcoming-bg: linear-gradient(155deg, rgba(24, 46, 74, 0.68) 0%, rgba(20, 30, 52, 0.64) 100%);
+  --live-ongoing-bg: linear-gradient(155deg, rgba(28, 52, 74, 0.70) 0%, rgba(18, 36, 48, 0.64) 55%, rgba(18, 46, 36, 0.64) 100%);
+  --live-upcoming-bg: linear-gradient(155deg, rgba(24, 46, 76, 0.70) 0%, rgba(20, 30, 54, 0.66) 100%);
+  --live-nextday-bg: linear-gradient(155deg, rgba(38, 34, 68, 0.68) 0%, rgba(22, 24, 40, 0.66) 100%);
   --live-track: rgba(255, 255, 255, 0.14);
-  --live-tick: rgba(12, 18, 26, 0.85);
+  --live-tick: rgba(12, 18, 26, 0.90);
 
   --orb-1: rgba(10, 132, 255, 0.20);
   --orb-2: rgba(94, 92, 230, 0.15);
   --orb-3: rgba(48, 209, 88, 0.09);
+  --emblem-filter: brightness(1.35) contrast(1.05) saturate(0.75);
 
-  --toast-bg: rgba(42, 46, 56, 0.84);
+  --toast-bg: rgba(42, 46, 56, 0.88);
   --toast-text: #f8fafc;
 }
 
@@ -145,8 +163,8 @@ html[data-theme="dark"] {
   html[data-theme="auto"] {
     --bg: #05070b;
     --text: #f6f8fc;
-    --text-secondary: rgba(235, 240, 250, 0.56);
-    --text-tertiary: rgba(235, 240, 250, 0.34);
+    --text-secondary: rgba(235, 240, 250, 0.58);
+    --text-tertiary: rgba(235, 240, 250, 0.36);
 
     --blue: #0a84ff;
     --blue-soft: rgba(10, 132, 255, 0.20);
@@ -157,15 +175,16 @@ html[data-theme="dark"] {
     --red: #ff453a;
     --red-soft: rgba(255, 69, 58, 0.18);
     --indigo: #5e5ce6;
+    --indigo-soft: rgba(94, 92, 230, 0.22);
     --teal: #40c8e0;
+    --teal-soft: rgba(64, 200, 224, 0.18);
+    --purple: #bf5af2;
 
-    --glass-bg: linear-gradient(180deg, rgba(44, 47, 58, 0.56) 0%, rgba(24, 26, 34, 0.52) 100%);
-    --glass-bg-solid: rgba(30, 32, 40, 0.66);
-    --glass-pill-bg: linear-gradient(180deg, rgba(54, 58, 70, 0.68) 0%, rgba(30, 32, 40, 0.62) 100%);
-    --glass-sheet-bg: rgba(22, 24, 30, 0.82);
-    --glass-row-bg: rgba(44, 46, 56, 0.54);
-    --glass-border: rgba(255, 255, 255, 0.14);
-    --glass-ring: rgba(255, 255, 255, 0.08);
+    --glass-bg: linear-gradient(180deg, rgba(44, 47, 58, 0.58) 0%, rgba(24, 26, 34, 0.54) 100%);
+    --glass-pill-bg: linear-gradient(180deg, rgba(56, 60, 72, 0.70) 0%, rgba(30, 32, 40, 0.64) 100%);
+    --glass-sheet-bg: rgba(22, 24, 30, 0.86);
+    --glass-row-bg: rgba(44, 46, 56, 0.56);
+    --glass-ring: rgba(255, 255, 255, 0.09);
     --glass-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.20),
       inset 0 0 0 0.5px rgba(255, 255, 255, 0.08),
@@ -183,21 +202,23 @@ html[data-theme="dark"] {
     --fill: rgba(140, 148, 168, 0.16);
     --fill-strong: rgba(140, 148, 168, 0.26);
     --seg-track: rgba(140, 148, 168, 0.16);
-    --seg-thumb-bg: rgba(88, 92, 108, 0.68);
+    --seg-thumb-bg: rgba(90, 94, 110, 0.72);
     --seg-thumb-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.26),
       0 4px 12px rgba(0, 0, 0, 0.42);
 
-    --live-bg: linear-gradient(155deg, rgba(28, 52, 74, 0.68) 0%, rgba(18, 36, 48, 0.62) 60%, rgba(18, 46, 36, 0.62) 100%);
-    --live-upcoming-bg: linear-gradient(155deg, rgba(24, 46, 74, 0.68) 0%, rgba(20, 30, 52, 0.64) 100%);
+    --live-ongoing-bg: linear-gradient(155deg, rgba(28, 52, 74, 0.70) 0%, rgba(18, 36, 48, 0.64) 55%, rgba(18, 46, 36, 0.64) 100%);
+    --live-upcoming-bg: linear-gradient(155deg, rgba(24, 46, 76, 0.70) 0%, rgba(20, 30, 54, 0.66) 100%);
+    --live-nextday-bg: linear-gradient(155deg, rgba(38, 34, 68, 0.68) 0%, rgba(22, 24, 40, 0.66) 100%);
     --live-track: rgba(255, 255, 255, 0.14);
-    --live-tick: rgba(12, 18, 26, 0.85);
+    --live-tick: rgba(12, 18, 26, 0.90);
 
     --orb-1: rgba(10, 132, 255, 0.20);
     --orb-2: rgba(94, 92, 230, 0.15);
     --orb-3: rgba(48, 209, 88, 0.09);
+    --emblem-filter: brightness(1.35) contrast(1.05) saturate(0.75);
 
-    --toast-bg: rgba(42, 46, 56, 0.84);
+    --toast-bg: rgba(42, 46, 56, 0.88);
     --toast-text: #f8fafc;
   }
 }
@@ -219,9 +240,7 @@ html, body {
   min-height: 100%;
 }
 
-html {
-  background: var(--bg);
-}
+html { background: var(--bg); }
 
 body {
   background: var(--bg);
@@ -265,7 +284,7 @@ button, input, textarea {
 }
 
 /* ==========================================================================
-   Атмосферный многослойный фон (преломление Liquid Glass)
+   Атмосферный фон и герб Академического колледжа (EmblemWatermark)
    ========================================================================== */
 
 .ambient-bg {
@@ -281,7 +300,6 @@ button, input, textarea {
   border-radius: 50%;
   filter: blur(80px);
   transform: translate3d(0, 0, 0);
-  will-change: transform;
 }
 
 .orb-1 {
@@ -303,18 +321,36 @@ button, input, textarea {
 .orb-3 {
   width: 320px;
   height: 320px;
-  top: 40vh;
+  top: 42vh;
   left: 50%;
   margin-left: -160px;
   background: radial-gradient(circle, var(--orb-3) 0%, transparent 70%);
 }
 
+.emblem-wrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 12vh;
+  opacity: var(--emblem-opacity);
+  transition: opacity calc(0.35s * var(--anim-scale)) ease;
+}
+
+.emblem-img {
+  width: min(76vw, 330px);
+  height: auto;
+  filter: var(--emblem-filter);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 /* ==========================================================================
-   Главная шапка страницы
+   Главная шапка и закладки групп
    ========================================================================== */
 
 .page-head {
-  padding: calc(var(--safe-top) + 14px) 16px 6px;
+  padding: calc(var(--safe-top) + 14px) 16px 4px;
 }
 
 .head-row {
@@ -333,7 +369,7 @@ button, input, textarea {
   text-align: left;
   cursor: pointer;
   color: inherit;
-  transition: transform 0.2s var(--spring), opacity 0.18s ease;
+  transition: transform calc(0.2s * var(--anim-scale)) var(--spring), opacity 0.16s ease;
 }
 
 .head-titles:active {
@@ -373,12 +409,6 @@ button, input, textarea {
   color: var(--text-secondary);
 }
 
-.chev-badge .chev {
-  width: 14px;
-  height: 14px;
-  stroke-width: 2.4;
-}
-
 .head-meta {
   display: flex;
   align-items: center;
@@ -399,6 +429,64 @@ button, input, textarea {
   background: var(--green);
   box-shadow: 0 0 8px var(--green);
   flex: none;
+}
+
+
+.beta-tag {
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex: none;
+}
+
+.status-dot.offline {
+  background: var(--orange);
+  box-shadow: 0 0 8px var(--orange);
+}
+
+/* Быстрые закладки групп под шапкой */
+.fav-strip {
+  display: flex;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 2px 0 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.fav-strip::-webkit-scrollbar { display: none; }
+
+.fav-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--glass-pill-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  backdrop-filter: blur(22px) saturate(190%);
+  box-shadow: var(--glass-pill-shadow);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: transform calc(0.2s * var(--anim-scale)) var(--spring), background 0.18s ease, color 0.18s ease;
+}
+
+.fav-pill:active { transform: scale(0.93); }
+
+.fav-pill.active {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--blue) 90%, #ffffff) 0%, var(--blue) 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 6px 16px -4px color-mix(in srgb, var(--blue) 48%, transparent);
 }
 
 /* ==========================================================================
@@ -435,29 +523,15 @@ button, input, textarea {
   place-items: center;
   color: var(--text);
   cursor: pointer;
-  transition: transform 0.22s var(--spring), background 0.16s ease, color 0.16s ease;
+  transition: transform calc(0.2s * var(--anim-scale)) var(--spring), background 0.16s ease;
 }
 
-.pill-btn:hover {
-  background: var(--fill);
-}
-
-.pill-btn:active {
-  transform: scale(0.88);
-  background: var(--fill-strong);
-}
-
-.pill-btn .sf-icon {
-  width: 20px;
-  height: 20px;
-}
-
-.pill-btn.spinning .sf-icon {
-  animation: spin 0.85s var(--spring) infinite;
-}
+.pill-btn:hover { background: var(--fill); }
+.pill-btn:active { transform: scale(0.88); background: var(--fill-strong); }
+.pill-btn.spinning .sf-icon { animation: spin 0.85s var(--spring) infinite; }
 
 /* ==========================================================================
-   Плавающая компактная панель при прокрутке (iOS 27 Detached Floating Island)
+   Плавающая компактная панель при прокрутке (Detached Floating Island)
    ========================================================================== */
 
 .compact {
@@ -476,7 +550,7 @@ button, input, textarea {
   padding: calc(var(--safe-top) + 10px) 16px 8px;
   opacity: 0;
   transform: translateY(-20px) scale(0.96);
-  transition: transform 0.34s var(--spring), opacity 0.24s ease;
+  transition: transform calc(0.34s * var(--anim-scale)) var(--spring), opacity 0.22s ease;
 }
 
 .compact.visible {
@@ -485,9 +559,7 @@ button, input, textarea {
 }
 
 .compact.visible .glass-capsule,
-.compact.visible .glass-pill {
-  pointer-events: auto;
-}
+.compact.visible .glass-pill { pointer-events: auto; }
 
 .compact-group {
   display: flex;
@@ -508,39 +580,15 @@ button, input, textarea {
   letter-spacing: -0.02em;
   cursor: pointer;
   color: var(--text);
-  transition: transform 0.2s var(--spring);
+  transition: transform calc(0.2s * var(--anim-scale)) var(--spring);
 }
 
-.compact-group:active {
-  transform: scale(0.95);
-}
+.compact-group:active { transform: scale(0.95); }
+.compact-group span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.compact-group .chev { color: var(--text-secondary); }
 
-.compact-group span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.compact-group .chev {
-  width: 15px;
-  height: 15px;
-  stroke-width: 2.3;
-  color: var(--text-secondary);
-}
-
-.glass-pill.small {
-  padding: 3px;
-}
-
-.glass-pill.small .pill-btn {
-  width: 38px;
-  height: 38px;
-}
-
-.glass-pill.small .pill-btn .sf-icon {
-  width: 18px;
-  height: 18px;
-}
+.glass-pill.small { padding: 3px; }
+.glass-pill.small .pill-btn { width: 38px; height: 38px; }
 
 /* ==========================================================================
    Контент и состояние загрузки
@@ -570,31 +618,30 @@ button, input, textarea {
   animation: spin 0.85s linear infinite;
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
+@keyframes spin { to { transform: rotate(360deg); } }
 
 /* ==========================================================================
-   Live Activity — Карточка текущей / ближайшей пары (iOS 27 Glass Widget)
+   Live Activity — 4 состояния + Пятиминутка + Сегментированный прогресс
    ========================================================================== */
 
 .live {
   position: relative;
   margin-top: 6px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   padding: 18px 18px 16px;
   border-radius: 30px;
-  background: var(--live-bg);
+  background: var(--live-ongoing-bg);
   -webkit-backdrop-filter: blur(36px) saturate(210%);
   backdrop-filter: blur(36px) saturate(210%);
   box-shadow: var(--glass-shadow);
   overflow: hidden;
-  animation: fadeSlide 0.36s var(--spring);
+  animation: fadeSlide calc(0.36s * var(--anim-scale)) var(--spring);
 }
 
-.live.upcoming {
-  background: var(--live-upcoming-bg);
-}
+.live.upcoming { background: var(--live-upcoming-bg); }
+.live.nextday  { background: var(--live-nextday-bg); }
+.live.is-clickable { cursor: pointer; transition: transform calc(0.2s * var(--anim-scale)) var(--spring); }
+.live.is-clickable:active { transform: scale(0.985); }
 
 .live-top {
   display: flex;
@@ -613,41 +660,38 @@ button, input, textarea {
   min-width: 0;
 }
 
-.live.upcoming .live-status {
-  color: var(--blue);
-}
-
-.live-status span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+.live.upcoming .live-status { color: var(--blue); }
+.live.nextday .live-status  { color: var(--indigo); }
+.live-status span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .live-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--green);
-  box-shadow: 0 0 0 0 rgba(48, 209, 88, 0.55);
   flex: none;
   animation: livePulse 2s ease-out infinite;
 }
 
 .live.upcoming .live-dot {
   background: var(--blue);
-  box-shadow: 0 0 0 0 rgba(0, 122, 255, 0.5);
   animation: livePulseBlue 2.2s ease-out infinite;
 }
 
+.live.nextday .live-dot {
+  background: var(--indigo);
+  animation: none;
+}
+
 @keyframes livePulse {
-  0% { box-shadow: 0 0 0 0 rgba(48, 209, 88, 0.55); }
-  70% { box-shadow: 0 0 0 7px rgba(48, 209, 88, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(48, 209, 88, 0.55); }
+  70%  { box-shadow: 0 0 0 7px rgba(48, 209, 88, 0); }
   100% { box-shadow: 0 0 0 0 rgba(48, 209, 88, 0); }
 }
 
 @keyframes livePulseBlue {
-  0% { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0.5); }
-  70% { box-shadow: 0 0 0 7px rgba(0, 122, 255, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0.50); }
+  70%  { box-shadow: 0 0 0 7px rgba(0, 122, 255, 0); }
   100% { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0); }
 }
 
@@ -663,9 +707,9 @@ button, input, textarea {
 }
 
 .live-subject {
-  margin: 10px 0 12px;
-  font-size: 22px;
-  line-height: 1.18;
+  margin: 10px 0 11px;
+  font-size: 21px;
+  line-height: 1.2;
   font-weight: 700;
   letter-spacing: -0.024em;
   display: -webkit-box;
@@ -676,27 +720,22 @@ button, input, textarea {
 
 .live-chips {
   display: flex;
-  gap: 8px;
+  gap: 7px;
   flex-wrap: wrap;
 }
 
 .live-chip {
-  padding: 5px 12px;
+  padding: 5px 11px;
   border-radius: 999px;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.live-chip.time {
-  background: var(--fill);
-  color: var(--text);
-}
-
-.live-chip.room {
-  background: var(--blue-soft);
-  color: var(--blue);
-}
+.live-chip.time   { background: var(--fill); color: var(--text); }
+.live-chip.room   { background: var(--blue-soft); color: var(--blue); }
+.live-chip.five   { background: var(--orange-soft); color: var(--orange); }
+.live-chip.indigo { background: var(--indigo-soft); color: var(--indigo); }
 
 .live-bar {
   position: relative;
@@ -712,8 +751,12 @@ button, input, textarea {
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--green) 0%, var(--blue) 100%);
-  box-shadow: 0 0 12px rgba(0, 122, 255, 0.35);
+  box-shadow: 0 0 12px rgba(0, 122, 255, 0.32);
   transition: width 0.5s var(--spring);
+}
+
+.live-bar.in-five > i {
+  background: linear-gradient(90deg, var(--orange) 0%, var(--red) 100%);
 }
 
 .live-tick {
@@ -722,7 +765,18 @@ button, input, textarea {
   bottom: 0;
   width: 2.5px;
   background: var(--live-tick);
-  opacity: 0.85;
+  opacity: 0.9;
+}
+
+.live-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 /* ==========================================================================
@@ -751,7 +805,7 @@ button, input, textarea {
 
 .day-chip {
   flex: 1 0 46px;
-  padding: 7px 2px 7px;
+  padding: 7px 2px;
   border: 0;
   border-radius: 20px;
   background: transparent;
@@ -761,19 +815,16 @@ button, input, textarea {
   gap: 4px;
   cursor: pointer;
   color: var(--text-secondary);
-  transition: background 0.24s var(--spring), transform 0.2s var(--spring), box-shadow 0.24s ease;
+  transition: background calc(0.24s * var(--anim-scale)) var(--spring), transform calc(0.2s * var(--anim-scale)) var(--spring);
 }
 
-.day-chip:active {
-  transform: scale(0.92);
-}
+.day-chip:active { transform: scale(0.92); }
 
 .day-chip .dow {
   font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  transition: color 0.2s ease;
 }
 
 .day-chip .num {
@@ -782,7 +833,7 @@ button, input, textarea {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--text);
-  transition: color 0.2s ease, transform 0.22s var(--spring-pop);
+  transition: transform calc(0.22s * var(--anim-scale)) var(--spring-pop);
 }
 
 .day-chip .dot {
@@ -790,21 +841,12 @@ button, input, textarea {
   height: 4.5px;
   border-radius: 50%;
   background: var(--text-tertiary);
-  transition: background 0.2s ease, transform 0.2s ease;
 }
 
-/* Сегодняшний день (не выбран) */
 .day-chip.today:not(.selected) .dow,
-.day-chip.today:not(.selected) .num {
-  color: var(--red);
-  font-weight: 700;
-}
+.day-chip.today:not(.selected) .num { color: var(--red); font-weight: 700; }
+.day-chip.today:not(.selected) .dot { background: var(--red); }
 
-.day-chip.today:not(.selected) .dot {
-  background: var(--red);
-}
-
-/* Выбранный день — выпуклая стеклянная капсула */
 .day-chip.selected {
   background: linear-gradient(180deg, color-mix(in srgb, var(--blue) 92%, #ffffff) 0%, var(--blue) 100%);
   box-shadow:
@@ -819,19 +861,9 @@ button, input, textarea {
     0 6px 16px -4px color-mix(in srgb, var(--red) 52%, transparent);
 }
 
-.day-chip.selected .dow {
-  color: rgba(255, 255, 255, 0.86);
-}
-
-.day-chip.selected .num {
-  color: #ffffff;
-  font-weight: 700;
-  transform: scale(1.04);
-}
-
-.day-chip.selected .dot {
-  background: rgba(255, 255, 255, 0.9);
-}
+.day-chip.selected .dow { color: rgba(255, 255, 255, 0.86); }
+.day-chip.selected .num { color: #ffffff; font-weight: 700; transform: scale(1.04); }
+.day-chip.selected .dot { background: rgba(255, 255, 255, 0.9); }
 
 /* ==========================================================================
    Заголовок выбранного дня
@@ -841,13 +873,11 @@ button, input, textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 20px 4px 12px;
+  gap: 10px;
+  padding: 18px 4px 12px;
 }
 
-.day-head-info {
-  min-width: 0;
-}
+.day-head-info { min-width: 0; }
 
 .day-head .kicker {
   display: inline-flex;
@@ -877,6 +907,13 @@ button, input, textarea {
   font-variant-numeric: tabular-nums;
 }
 
+.day-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
 .share-btn {
   flex: none;
   width: 40px;
@@ -891,39 +928,25 @@ button, input, textarea {
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: transform 0.2s var(--spring), background 0.16s ease;
+  transition: transform calc(0.2s * var(--anim-scale)) var(--spring);
 }
 
-.share-btn:active {
-  transform: scale(0.88);
-}
-
-.share-btn .sf-icon {
-  width: 19px;
-  height: 19px;
-}
+.share-btn:active { transform: scale(0.88); }
 
 /* ==========================================================================
-   Список пар — Liquid Glass Cards
+   Список пар — iOS Grouped Liquid Glass Cards
    ========================================================================== */
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: 0;
   padding-bottom: 8px;
-  animation: fadeSlide 0.3s var(--spring);
+  animation: fadeSlide calc(0.3s * var(--anim-scale)) var(--spring);
 }
 
 @keyframes fadeSlide {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .card-group {
@@ -946,17 +969,11 @@ button, input, textarea {
   text-align: left;
   cursor: pointer;
   color: inherit;
-  transition: background 0.16s ease, transform 0.18s var(--spring);
+  transition: background 0.16s ease, transform calc(0.18s * var(--anim-scale)) var(--spring);
 }
 
-.lesson:active {
-  background: var(--fill);
-  transform: scale(0.99);
-}
-
-.lesson.finished {
-  opacity: 0.48;
-}
+.lesson:active { background: var(--fill); transform: scale(0.99); }
+.lesson.finished { opacity: 0.48; }
 
 .lesson + .lesson::after {
   content: "";
@@ -998,28 +1015,15 @@ button, input, textarea {
   border-radius: 999px;
   margin: 2px 13px 2px 11px;
   background: var(--blue);
-  opacity: 0.88;
+  opacity: 0.9;
 }
 
-.lesson.green .lesson-bar {
-  background: var(--green);
-  box-shadow: 0 0 10px rgba(48, 209, 88, 0.45);
-}
+.lesson.green .lesson-bar  { background: var(--green); box-shadow: 0 0 10px rgba(48, 209, 88, 0.45); }
+.lesson.orange .lesson-bar { background: var(--orange); box-shadow: 0 0 10px rgba(255, 149, 0, 0.35); }
+.lesson.indigo .lesson-bar { background: var(--indigo); box-shadow: 0 0 10px rgba(94, 92, 230, 0.40); }
+.lesson.finished .lesson-bar { background: var(--text-tertiary); box-shadow: none; }
 
-.lesson.orange .lesson-bar {
-  background: var(--orange);
-  box-shadow: 0 0 10px rgba(255, 149, 0, 0.35);
-}
-
-.lesson.finished .lesson-bar {
-  background: var(--text-tertiary);
-  box-shadow: none;
-}
-
-.lesson-main {
-  flex: 1;
-  min-width: 0;
-}
+.lesson-main { flex: 1; min-width: 0; }
 
 .lesson-top {
   display: flex;
@@ -1035,9 +1039,7 @@ button, input, textarea {
   letter-spacing: 0.01em;
 }
 
-.lesson.green .lesson-label {
-  color: var(--green);
-}
+.lesson.green .lesson-label { color: var(--green); }
 
 .lesson-room {
   padding: 2.5px 8px;
@@ -1050,15 +1052,9 @@ button, input, textarea {
   font-variant-numeric: tabular-nums;
 }
 
-.lesson.green .lesson-room {
-  background: var(--green-soft);
-  color: var(--green);
-}
-
-.lesson.orange .lesson-room {
-  background: var(--orange-soft);
-  color: var(--orange);
-}
+.lesson.green .lesson-room  { background: var(--green-soft); color: var(--green); }
+.lesson.orange .lesson-room { background: var(--orange-soft); color: var(--orange); }
+.lesson.indigo .lesson-room { background: var(--indigo-soft); color: var(--indigo); }
 
 .lesson-subject {
   display: block;
@@ -1083,12 +1079,7 @@ button, input, textarea {
   color: var(--text);
 }
 
-.lesson-note .sf-icon {
-  width: 15px;
-  height: 15px;
-  margin-top: 1px;
-  color: var(--blue);
-}
+.lesson-note .sf-icon { margin-top: 1px; color: var(--blue); }
 
 .lesson-note span {
   overflow: hidden;
@@ -1115,17 +1106,8 @@ button, input, textarea {
   min-width: 0;
 }
 
-.lesson-addr .sf-icon {
-  width: 14px;
-  height: 14px;
-  color: var(--text-tertiary);
-}
-
-.lesson-addr span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+.lesson-addr .sf-icon { color: var(--text-tertiary); }
+.lesson-addr span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .chip {
   padding: 3px 9px;
@@ -1140,24 +1122,14 @@ button, input, textarea {
   max-width: 100%;
 }
 
-.chip.blue {
-  background: var(--blue-soft);
-  color: var(--blue);
-}
+.chip.blue   { background: var(--blue-soft); color: var(--blue); }
+.chip.orange { background: var(--orange-soft); color: var(--orange); }
+.chip.green  { background: var(--green-soft); color: var(--green); }
+.chip.indigo { background: var(--indigo-soft); color: var(--indigo); }
+.chip.red    { background: var(--red-soft); color: var(--red); }
 
-.chip.orange {
-  background: var(--orange-soft);
-  color: var(--orange);
-}
-
-.chip.green {
-  background: var(--green-soft);
-  color: var(--green);
-}
-
-/* Встроенная короткая перемена внутри карточки (5–15 мин) */
+/* Встроенная короткая перемена (5–15 мин) */
 .inline-break {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1174,16 +1146,10 @@ button, input, textarea {
   background: var(--sep);
 }
 
-.inline-break::before {
-  width: 14px;
-  flex: none;
-}
+.inline-break::before { width: 14px; flex: none; }
+.inline-break::after  { flex: 1; }
 
-.inline-break::after {
-  flex: 1;
-}
-
-/* Большая перемена или окно между отдельными карточками (16+ мин) */
+/* Большая перемена или окно (WindowGapPill) */
 .gap-row {
   display: flex;
   justify-content: center;
@@ -1205,13 +1171,8 @@ button, input, textarea {
   color: var(--text-secondary);
 }
 
-.gap-row.break span {
-  color: var(--orange);
-}
-
-.gap-row.window span {
-  color: var(--indigo);
-}
+.gap-row.break span  { color: var(--orange); }
+.gap-row.window span { color: var(--indigo); }
 
 /* Пустой день / ошибка */
 .empty {
@@ -1238,11 +1199,6 @@ button, input, textarea {
   color: var(--text-secondary);
 }
 
-.empty-ico .sf-icon {
-  width: 22px;
-  height: 22px;
-}
-
 .error-card {
   margin-top: 20px;
   padding: 22px 20px;
@@ -1253,36 +1209,30 @@ button, input, textarea {
   box-shadow: var(--glass-shadow);
 }
 
-.error-card h3 {
-  margin: 0 0 6px;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.error-card p {
-  margin: 0 0 16px;
-  color: var(--text-secondary);
-  font-size: 14.5px;
-  line-height: 1.45;
-}
+.error-card h3 { margin: 0 0 6px; font-size: 18px; font-weight: 700; }
+.error-card p  { margin: 0 0 16px; color: var(--text-secondary); font-size: 14.5px; line-height: 1.45; }
 
 /* Кнопки iOS 27 Glass */
 .btn-primary,
+.btn-secondary,
 .btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   border: 0;
   border-radius: 999px;
   padding: 11px 20px;
   font-size: 15px;
   font-weight: 650;
+  text-decoration: none;
   cursor: pointer;
-  transition: transform 0.2s var(--spring), opacity 0.16s ease;
+  transition: transform calc(0.2s * var(--anim-scale)) var(--spring), opacity 0.16s ease;
 }
 
 .btn-primary:active,
-.btn-danger:active {
-  transform: scale(0.95);
-}
+.btn-secondary:active,
+.btn-danger:active { transform: scale(0.95); }
 
 .btn-primary {
   background: linear-gradient(180deg, color-mix(in srgb, var(--blue) 88%, #ffffff) 0%, var(--blue) 100%);
@@ -1292,10 +1242,18 @@ button, input, textarea {
     0 6px 18px -4px color-mix(in srgb, var(--blue) 52%, transparent);
 }
 
+.btn-secondary {
+  background: var(--glass-row-bg);
+  color: var(--text);
+  box-shadow: inset 0 0 0 0.5px var(--glass-ring);
+}
+
 .btn-danger {
   background: var(--red-soft);
   color: var(--red);
 }
+
+.btn-block { width: 100%; }
 
 /* ==========================================================================
    Плавающие нижние листы iOS 27 (Detached Concentric Liquid Glass Sheets)
@@ -1305,16 +1263,14 @@ button, input, textarea {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(8, 10, 16, 0.34);
+  background: rgba(8, 10, 16, 0.36);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   opacity: 0;
-  transition: opacity 0.28s ease;
+  transition: opacity calc(0.28s * var(--anim-scale)) ease;
 }
 
-.backdrop.show {
-  opacity: 1;
-}
+.backdrop.show { opacity: 1; }
 
 .sheet {
   position: fixed;
@@ -1332,14 +1288,12 @@ button, input, textarea {
   box-shadow: var(--glass-sheet-shadow);
   transform: translateY(112%) scale(0.96);
   opacity: 0.4;
-  transition: transform 0.42s var(--spring), opacity 0.26s ease;
+  transition: transform calc(0.42s * var(--anim-scale)) var(--spring), opacity calc(0.26s * var(--anim-scale)) ease;
   overflow: hidden;
 }
 
-.sheet.show {
-  transform: translateY(0) scale(1);
-  opacity: 1;
-}
+.sheet.sheet-tall { max-height: calc(92dvh - var(--safe-bottom)); }
+.sheet.show { transform: translateY(0) scale(1); opacity: 1; }
 
 .sheet-grabber {
   width: 38px;
@@ -1355,7 +1309,7 @@ button, input, textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 18px 12px;
+  padding: 12px 18px;
   flex: none;
 }
 
@@ -1379,12 +1333,10 @@ button, input, textarea {
   font-size: 14.5px;
   font-weight: 650;
   cursor: pointer;
-  transition: transform 0.18s var(--spring);
+  transition: transform calc(0.18s * var(--anim-scale)) var(--spring);
 }
 
-.sheet-close:active {
-  transform: translateY(-50%) scale(0.92);
-}
+.sheet-close:active { transform: translateY(-50%) scale(0.92); }
 
 .sheet-content {
   padding: 4px 16px 20px;
@@ -1393,7 +1345,7 @@ button, input, textarea {
 }
 
 .section-label {
-  margin: 14px 8px 7px;
+  margin: 16px 8px 7px;
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -1401,11 +1353,16 @@ button, input, textarea {
   color: var(--text-secondary);
 }
 
-.section-label:first-child {
-  margin-top: 4px;
+.section-label:first-child { margin-top: 4px; }
+
+.field-hint {
+  margin: 7px 8px 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-secondary);
 }
 
-/* Анимированный стеклянный Segmented Control (iOS 27 Sliding Glass Pill) */
+/* Анимированный стеклянный Segmented Control */
 .seg {
   position: relative;
   display: grid;
@@ -1425,7 +1382,7 @@ button, input, textarea {
   border-radius: 999px;
   background: var(--seg-thumb-bg);
   box-shadow: var(--seg-thumb-shadow);
-  transition: transform 0.34s var(--spring), width 0.34s var(--spring);
+  transition: transform calc(0.34s * var(--anim-scale)) var(--spring), width calc(0.34s * var(--anim-scale)) var(--spring);
   pointer-events: none;
   z-index: 0;
 }
@@ -1433,21 +1390,19 @@ button, input, textarea {
 .seg button {
   position: relative;
   z-index: 1;
-  padding: 9px 8px;
+  padding: 9px 6px;
   border: 0;
   border-radius: 999px;
   background: transparent;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: color 0.2s ease, font-weight 0.2s ease;
+  white-space: nowrap;
+  transition: color 0.18s ease;
 }
 
-.seg button.on {
-  color: var(--text);
-  font-weight: 650;
-}
+.seg button.on { color: var(--text); font-weight: 650; }
 
 /* Группированные строки меню */
 .menu-rows {
@@ -1475,9 +1430,7 @@ button, input, textarea {
   transition: background 0.14s ease;
 }
 
-.menu-row:active {
-  background: var(--fill);
-}
+.menu-row:active { background: var(--fill); }
 
 .menu-row + .menu-row::before {
   content: "";
@@ -1499,27 +1452,16 @@ button, input, textarea {
   flex: none;
 }
 
-.menu-row-ico.blue { background: linear-gradient(180deg, #3298ff 0%, var(--blue) 100%); }
+.menu-row-ico.blue   { background: linear-gradient(180deg, #3298ff 0%, var(--blue) 100%); }
+.menu-row-ico.red    { background: linear-gradient(180deg, #ff645a 0%, var(--red) 100%); }
+.menu-row-ico.green  { background: linear-gradient(180deg, #4cd964 0%, var(--green) 100%); }
+.menu-row-ico.orange { background: linear-gradient(180deg, #ffb340 0%, var(--orange) 100%); }
 .menu-row-ico.indigo { background: linear-gradient(180deg, #7472eb 0%, var(--indigo) 100%); }
-.menu-row-ico.teal { background: linear-gradient(180deg, #52c6db 0%, var(--teal) 100%); }
+.menu-row-ico.teal   { background: linear-gradient(180deg, #52c6db 0%, var(--teal) 100%); }
 
-.menu-row-ico .sf-icon {
-  width: 16px;
-  height: 16px;
-  stroke-width: 2.1;
-}
-
-.menu-row-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.row-chev {
-  width: 15px;
-  height: 15px;
-  color: var(--text-tertiary);
-  stroke-width: 2.2;
-}
+.menu-row-text { flex: 1; min-width: 0; }
+.menu-row-sub  { display: block; margin-top: 2px; font-size: 12.5px; color: var(--text-secondary); font-weight: 450; }
+.row-chev      { color: var(--text-tertiary); }
 
 .menu-foot {
   margin: 14px 8px 2px;
@@ -1528,11 +1470,11 @@ button, input, textarea {
   line-height: 1.48;
 }
 
-/* Поиск и список групп */
-.search-wrap {
-  padding: 0 16px 12px;
-  flex: none;
-}
+/* ==========================================================================
+   Поиск и список групп
+   ========================================================================== */
+
+.search-wrap { padding: 0 16px 12px; flex: none; }
 
 .search-box {
   position: relative;
@@ -1546,15 +1488,13 @@ button, input, textarea {
 .search-ico {
   position: absolute;
   left: 13px;
-  width: 17px;
-  height: 17px;
   color: var(--text-secondary);
   pointer-events: none;
 }
 
 .search {
   width: 100%;
-  padding: 10px 38px 10px 38px;
+  padding: 10px 38px;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -1562,13 +1502,8 @@ button, input, textarea {
   outline: none;
 }
 
-.search::placeholder {
-  color: var(--text-secondary);
-}
-
-.search::-webkit-search-cancel-button {
-  -webkit-appearance: none;
-}
+.search::placeholder { color: var(--text-secondary); }
+.search::-webkit-search-cancel-button { -webkit-appearance: none; }
 
 .search-clear {
   position: absolute;
@@ -1582,12 +1517,6 @@ button, input, textarea {
   display: grid;
   place-items: center;
   cursor: pointer;
-}
-
-.search-clear .sf-icon {
-  width: 13px;
-  height: 13px;
-  stroke-width: 2.4;
 }
 
 .group-list {
@@ -1612,9 +1541,7 @@ button, input, textarea {
   transition: background 0.14s ease;
 }
 
-.group-row:active {
-  background: var(--fill);
-}
+.group-row:active { background: var(--fill); }
 
 .group-row + .group-row::before {
   content: "";
@@ -1640,23 +1567,9 @@ button, input, textarea {
   cursor: pointer;
 }
 
-.g-name {
-  display: block;
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.group-row.current .g-name {
-  color: var(--blue);
-  font-weight: 650;
-}
-
-.g-check {
-  width: 18px;
-  height: 18px;
-  color: var(--blue);
-  stroke-width: 2.5;
-}
+.g-name { display: block; font-size: 16px; font-weight: 500; }
+.group-row.current .g-name { color: var(--blue); font-weight: 650; }
+.g-check { color: var(--blue); }
 
 .star {
   width: 36px;
@@ -1668,25 +1581,12 @@ button, input, textarea {
   place-items: center;
   cursor: pointer;
   color: var(--text-tertiary);
-  transition: transform 0.2s var(--spring-pop), color 0.16s ease;
+  transition: transform calc(0.2s * var(--anim-scale)) var(--spring-pop), color 0.16s ease;
 }
 
-.star:active {
-  transform: scale(0.84);
-}
-
-.star .sf-icon {
-  width: 18px;
-  height: 18px;
-}
-
-.star.on {
-  color: var(--orange);
-}
-
-.star.on .sf-icon {
-  fill: var(--orange);
-}
+.star:active { transform: scale(0.84); }
+.star.on { color: var(--orange); }
+.star.on .sf-icon { fill: var(--orange); }
 
 .group-empty {
   padding: 36px 16px;
@@ -1695,7 +1595,10 @@ button, input, textarea {
   color: var(--text-secondary);
 }
 
-/* Лист заметки */
+/* ==========================================================================
+   Заметка к паре
+   ========================================================================== */
+
 .note-subject {
   display: inline-block;
   padding: 6px 12px;
@@ -1722,9 +1625,7 @@ button, input, textarea {
   transition: box-shadow 0.2s ease;
 }
 
-.note-input:focus {
-  box-shadow: inset 0 0 0 1.5px var(--blue);
-}
+.note-input:focus { box-shadow: inset 0 0 0 1.5px var(--blue); }
 
 .note-actions {
   display: flex;
@@ -1733,12 +1634,154 @@ button, input, textarea {
   margin-top: 14px;
 }
 
-.btn-danger {
-  margin-right: auto;
+.btn-danger { margin-right: auto; }
+
+/* ==========================================================================
+   Лист «Поделиться», «Бета» и «Онбординг»
+   ========================================================================== */
+
+.share-preview-card {
+  padding: 14px;
+  margin-bottom: 12px;
+  border-radius: 22px;
+  background: var(--fill);
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+
+.beta-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.share-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+
+.share-preview-card strong {
+  display: block;
+  color: var(--text);
+  font-size: 14.5px;
+  margin-bottom: 3px;
+}
+
+.menu-row.is-busy {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.onb-group-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.beta-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  margin-bottom: 14px;
+  border-radius: 24px;
+  background: var(--glass-row-bg);
+  box-shadow: inset 0 0 0 0.5px var(--glass-ring);
+}
+
+.beta-hero img {
+  width: 58px;
+  height: auto;
+  flex: none;
+}
+
+.beta-hero h3 { margin: 0; font-size: 17px; font-weight: 700; }
+.beta-hero p  { margin: 3px 0 0; font-size: 13px; color: var(--text-secondary); line-height: 1.38; }
+
+.beta-tech {
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 20px;
+  background: var(--fill);
+  font-size: 12.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.onb-hero {
+  text-align: center;
+  padding: 16px 8px 12px;
+}
+
+.onb-emblem {
+  width: 112px;
+  height: auto;
+  margin: 0 auto 12px;
+  display: block;
+}
+
+.onb-hero h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
+.onb-hero p {
+  margin: 8px 0 0;
+  font-size: 14.5px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.onb-features {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.onb-feat {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 22px;
+  background: var(--glass-row-bg);
+  box-shadow: inset 0 0 0 0.5px var(--glass-ring);
+}
+
+.onb-feat strong { display: block; font-size: 14.5px; font-weight: 650; }
+.onb-feat span   { display: block; margin-top: 2px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.4; }
+
+.onb-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
 }
 
 /* ==========================================================================
-   Футер, подсказка установки PWA, Toast
+   Футер, подсказка установки PWA и Toast
    ========================================================================== */
 
 .page-footer {
@@ -1746,7 +1789,7 @@ button, input, textarea {
   z-index: 1;
   max-width: 620px;
   margin: 8px auto 0;
-  padding: 0 16px calc(20px + var(--safe-bottom));
+  padding: 0 16px calc(22px + var(--safe-bottom));
 }
 
 .footer-row {
@@ -1759,15 +1802,19 @@ button, input, textarea {
   color: var(--text-tertiary);
 }
 
-.footer-row a {
+.footer-row a,
+.footer-link {
+  border: 0;
+  background: transparent;
+  padding: 0;
   color: var(--text-secondary);
   text-decoration: none;
+  cursor: pointer;
   transition: color 0.16s ease;
 }
 
-.footer-row a:hover {
-  color: var(--blue);
-}
+.footer-row a:hover,
+.footer-link:hover { color: var(--blue); }
 
 /* Подсказка установки */
 .install-hint {
@@ -1781,13 +1828,13 @@ button, input, textarea {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 14px;
+  padding: 14px;
   border-radius: 28px;
   background: var(--glass-sheet-bg);
   -webkit-backdrop-filter: blur(36px) saturate(220%);
   backdrop-filter: blur(36px) saturate(220%);
   box-shadow: var(--glass-sheet-shadow);
-  animation: riseCard 0.38s var(--spring);
+  animation: riseCard calc(0.38s * var(--anim-scale)) var(--spring);
 }
 
 .install-hint-icon {
@@ -1801,28 +1848,9 @@ button, input, textarea {
   flex: none;
 }
 
-.install-hint-icon .sf-icon {
-  width: 20px;
-  height: 20px;
-}
-
-.install-hint-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.install-hint-body strong {
-  display: block;
-  font-size: 14.5px;
-  font-weight: 650;
-}
-
-.install-hint-body p {
-  margin: 3px 0 0;
-  font-size: 12.5px;
-  color: var(--text-secondary);
-  line-height: 1.38;
-}
+.install-hint-body { flex: 1; min-width: 0; }
+.install-hint-body strong { display: block; font-size: 14.5px; font-weight: 650; }
+.install-hint-body p { margin: 3px 0 0; font-size: 12.5px; color: var(--text-secondary); line-height: 1.38; }
 
 .install-close {
   width: 30px;
@@ -1835,12 +1863,6 @@ button, input, textarea {
   place-items: center;
   cursor: pointer;
   flex: none;
-}
-
-.install-close .sf-icon {
-  width: 14px;
-  height: 14px;
-  stroke-width: 2.3;
 }
 
 /* Toast — Dynamic Island Glass Pill */
@@ -1862,29 +1884,17 @@ button, input, textarea {
   font-size: 13.5px;
   font-weight: 600;
   white-space: nowrap;
-  animation: rise 0.28s var(--spring);
+  animation: rise calc(0.28s * var(--anim-scale)) var(--spring);
 }
 
 @keyframes rise {
-  from {
-    transform: translate(-50%, 16px) scale(0.94);
-    opacity: 0;
-  }
-  to {
-    transform: translate(-50%, 0) scale(1);
-    opacity: 1;
-  }
+  from { transform: translate(-50%, 16px) scale(0.94); opacity: 0; }
+  to   { transform: translate(-50%, 0) scale(1); opacity: 1; }
 }
 
 @keyframes riseCard {
-  from {
-    transform: translateY(20px) scale(0.96);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
+  from { transform: translateY(20px) scale(0.96); opacity: 0; }
+  to   { transform: translateY(0) scale(1); opacity: 1; }
 }
 
 /* ==========================================================================
@@ -1892,9 +1902,7 @@ button, input, textarea {
    ========================================================================== */
 
 @media (min-width: 640px) {
-  .page-head {
-    padding-top: 22px;
-  }
+  .page-head { padding-top: 22px; }
 
   .sheet {
     left: 50%;
@@ -1905,9 +1913,7 @@ button, input, textarea {
     transform: translate(-50%, 112%) scale(0.96);
   }
 
-  .sheet.show {
-    transform: translate(-50%, 0) scale(1);
-  }
+  .sheet.show { transform: translate(-50%, 0) scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {

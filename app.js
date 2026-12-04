@@ -146,6 +146,47 @@
     return l.endMinutes ?? l.endMin ?? 0;
   }
 
+  function fmtMinutes(totalMin) {
+    const m = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+    return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+  }
+
+  // Перерыв внутри пары (5-минутка между двумя 45-минутными половинами).
+  // Берёт точные поля из парсера v4; для старого JSON v3 использует правило APK (total >= 85 мин -> 45..50 мин).
+  function lessonBreakInfo(l) {
+    if (!l) return null;
+    if (
+      Number.isFinite(l.breakStartMinutes) &&
+      Number.isFinite(l.breakEndMinutes) &&
+      l.breakEndMinutes > l.breakStartMinutes
+    ) {
+      return {
+        startMin: l.breakStartMinutes,
+        endMin: l.breakEndMinutes,
+        minutes: l.breakMinutes || (l.breakEndMinutes - l.breakStartMinutes),
+        startTime: l.breakStartTime || fmtMinutes(l.breakStartMinutes),
+        endTime: l.breakEndTime || fmtMinutes(l.breakEndMinutes),
+        halves: Array.isArray(l.halves) ? l.halves : null,
+      };
+    }
+    const start = lessonStartMin(l);
+    const end = lessonEndMin(l);
+    const total = end - start;
+    if (total >= 85) {
+      const bs = start + 45;
+      const be = start + 50;
+      return {
+        startMin: bs,
+        endMin: be,
+        minutes: 5,
+        startTime: fmtMinutes(bs),
+        endTime: fmtMinutes(be),
+        halves: [`${l.startTime}–${fmtMinutes(bs)}`, `${fmtMinutes(be)}–${l.endTime}`],
+      };
+    }
+    return null;
+  }
+
   function toast(text) {
     const el = $("toast");
     el.textContent = text;
@@ -404,11 +445,28 @@
       const pct = Math.max(3, Math.min(100, Math.round(((now - start) / total) * 100)));
       const room = roomLabel(l);
 
-      // Логика пятиминутки как в APK (LiveBannerKt)
-      const hasFiveMin = total >= 20;
-      const inFive = hasFiveMin && left <= 5;
-      const untilFive = hasFiveMin && left > 5 ? left - 5 : 0;
-      const tick = hasFiveMin ? Math.max(5, Math.min(95, Math.round(((total - 5) / total) * 100))) : null;
+      // Логика перерыва внутри пары (5-минутки) 1-в-1 как в APK (LiveBannerKt.computeState)
+      const brk = lessonBreakInfo(l);
+      const inFive = Boolean(brk && now >= brk.startMin && now < brk.endMin);
+      const untilFive = brk && now < brk.startMin ? brk.startMin - now : 0;
+      const breakLeft = inFive ? Math.max(1, brk.endMin - now) : 0;
+      const inSecondHalf = Boolean(brk && now >= brk.endMin);
+      const tick = brk
+        ? Math.max(10, Math.min(90, Math.round((((brk.startMin + brk.minutes / 2) - start) / total) * 100)))
+        : null;
+
+      const statusLeft = inFive ? `Перерыв ${brk.minutes} мин` : `Идёт • ${l.pairNumber} пара`;
+      const statusRight = inFive
+        ? `Дальше через ${formatDuration(breakLeft)}`
+        : `До конца: ${formatDuration(left)}`;
+
+      const breakChip = inFive
+        ? `<span class="live-chip five">Пятиминутка • ${esc(brk.startTime)}–${esc(brk.endTime)}</span>`
+        : untilFive > 0
+        ? `<span class="live-chip five">До 5-мин: ${formatDuration(untilFive)}</span>`
+        : inSecondHalf
+        ? `<span class="live-chip time">2-я половина</span>`
+        : "";
 
       const footLeft = st.nextLesson
         ? `Далее: ${st.nextLesson.subject}`
@@ -418,22 +476,16 @@
         : "";
 
       return `
-        <section class="live" aria-label="Текущая пара">
+        <section class="live${inFive ? " in-break" : ""}" aria-label="Текущая пара">
           <div class="live-top">
-            <span class="live-status"><i class="live-dot"></i><span>Идёт • ${l.pairNumber} пара</span></span>
-            <span class="live-left">До конца: ${formatDuration(left)}</span>
+            <span class="live-status"><i class="live-dot"></i><span>${esc(statusLeft)}</span></span>
+            <span class="live-left">${esc(statusRight)}</span>
           </div>
           <div class="live-subject">${esc(l.subject)}</div>
           <div class="live-chips">
             <span class="live-chip time">${esc(l.startTime)} – ${esc(l.endTime)}</span>
             ${room ? `<span class="live-chip room">${esc(room)}</span>` : ""}
-            ${
-              inFive
-                ? `<span class="live-chip five">Пятиминутка • ${left} мин</span>`
-                : untilFive > 0
-                ? `<span class="live-chip five">До 5-мин: ${formatDuration(untilFive)}</span>`
-                : ""
-            }
+            ${breakChip}
           </div>
           <div class="live-bar${inFive ? " in-five" : ""}">
             <i style="width:${pct}%"></i>
@@ -548,16 +600,25 @@
     const isToday = day.isoDate === todayIso();
     const ongoing = isToday && lessonStartMin(lesson) <= now && now < lessonEndMin(lesson);
     const finished = isToday && now >= lessonEndMin(lesson);
+    const brk = lessonBreakInfo(lesson);
+    const inBreakNow = Boolean(ongoing && brk && now >= brk.startMin && now < brk.endMin);
     const hasExam = !!(lesson.examNote && lesson.examNote.trim());
     const badge = changeBadgeFor(lesson, day.isoDate);
-    const tone = ongoing ? "green" : hasExam ? "orange" : badge ? "indigo" : "";
+    const tone = inBreakNow ? "orange" : ongoing ? "green" : hasExam ? "orange" : badge ? "indigo" : "";
     const room = roomLabel(lesson);
     const note = notes[noteKey(lesson, day.isoDate)];
 
     const chips = [];
+    if (brk) chips.push(`<span class="chip break-chip">Перерыв ${esc(brk.startTime)}–${esc(brk.endTime)}</span>`);
     if (lesson.subgroupNote) chips.push(`<span class="chip">${esc(lesson.subgroupNote)}</span>`);
     if (badge) chips.push(`<span class="chip indigo">${esc(badge)}</span>`);
     if (hasExam) chips.push(`<span class="chip orange">${esc(lesson.examNote)}</span>`);
+
+    const topLabel = inBreakNow
+      ? `Перерыв ${brk.minutes} мин • ${lesson.pairNumber} пара`
+      : ongoing
+      ? `Сейчас • ${lesson.pairNumber} пара`
+      : `${lesson.pairNumber} пара`;
 
     return `
       <button type="button" class="lesson ${tone}${finished ? " finished" : ""}" data-pair="${lesson.pairNumber}">
@@ -568,7 +629,7 @@
         <span class="lesson-bar"></span>
         <span class="lesson-main">
           <span class="lesson-top">
-            <span class="lesson-label">${ongoing ? `Сейчас • ${lesson.pairNumber} пара` : `${lesson.pairNumber} пара`}</span>
+            <span class="lesson-label${inBreakNow ? " in-break" : ""}">${esc(topLabel)}</span>
             ${room ? `<span class="lesson-room">${esc(room)}</span>` : ""}
           </span>
           <span class="lesson-subject">${esc(lesson.subject)}</span>
@@ -1374,13 +1435,49 @@
     ctx.fillStyle = g2;
     ctx.fillRect(0, 0, W, H);
 
-    // Водяной знак герба АК (если не выключен пользователем)
+    // Водяной знак герба АК с двойным кольцом и тонировкой в accent (как в APK EmblemWatermark)
     if (emblemImg && S.emblem !== "off") {
       ctx.save();
-      ctx.globalAlpha = S.emblem === "bright" ? 0.12 : 0.06;
-      const ew = Math.min(W * 0.62, 340);
+      ctx.globalAlpha = S.emblem === "bright" ? 0.13 : 0.065;
+      const cx = W / 2;
+      const cy = H / 2;
+      const box = 285;
+      const outerR = box * 0.48;
+      const innerR = outerR - 10;
+
+      // Внешнее градиентное кольцо
+      const ringGrad = ctx.createLinearGradient(cx - outerR, cy - outerR, cx + outerR, cy + outerR);
+      ringGrad.addColorStop(0, pal.blue);
+      ringGrad.addColorStop(0.5, pal.orange);
+      ringGrad.addColorStop(1, pal.green);
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+      ctx.strokeStyle = ringGrad;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Внутреннее тонкое кольцо (22% primary)
+      ctx.save();
+      ctx.globalAlpha *= 0.22;
+      ctx.beginPath();
+      ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+      ctx.strokeStyle = pal.blue;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+
+      // Тонированный в primary герб (72% от 285px)
+      const ew = box * 0.72;
       const eh = ew * (emblemImg.height / emblemImg.width);
-      ctx.drawImage(emblemImg, (W - ew) / 2, (H - eh) / 2, ew, eh);
+      const off = document.createElement("canvas");
+      off.width = Math.round(ew * 2);
+      off.height = Math.round(eh * 2);
+      const octx = off.getContext("2d");
+      octx.drawImage(emblemImg, 0, 0, off.width, off.height);
+      octx.globalCompositeOperation = "source-in";
+      octx.fillStyle = pal.blue;
+      octx.fillRect(0, 0, off.width, off.height);
+      ctx.drawImage(off, cx - ew / 2, cy - eh / 2, ew, eh);
       ctx.restore();
     }
   }
@@ -1458,6 +1555,8 @@
         const note = notes[noteKey(l, day.isoDate)] || "";
         const badge = changeBadgeFor(l, day.isoDate);
         const chips = [];
+        const brk = lessonBreakInfo(l);
+        if (brk) chips.push({ text: `5-мин ${brk.startTime}–${brk.endTime}`, tone: "fill" });
         if (l.subgroupNote) chips.push({ text: l.subgroupNote, tone: "fill" });
         if (badge) chips.push({ text: badge, tone: "indigo" });
         if (l.examNote && l.examNote.trim()) chips.push({ text: l.examNote.trim(), tone: "orange" });

@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=2704" />
+  <link rel="stylesheet" href="styles.css?v=2706" />
 </head>
 <body>
   <!-- Атмосферный фон Liquid Glass + оригинальный герб Академического колледжа -->
@@ -22,7 +22,13 @@
     <span class="ambient-orb orb-2"></span>
     <span class="ambient-orb orb-3"></span>
     <div class="emblem-wrap">
-      <img class="emblem-img" src="icons/emblem-ak.png" alt="" width="340" height="202" decoding="async" />
+      <div class="emblem-stage">
+        <div class="emblem-rings">
+          <span class="emblem-ring-outer"></span>
+          <span class="emblem-ring-inner"></span>
+        </div>
+        <div class="emblem-glyph"></div>
+      </div>
     </div>
   </div>
 
@@ -324,6 +330,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=2704"></script>
+  <script src="app.js?v=2706"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
-/* Расписание АК — Service Worker (iOS 27 PWA v4). */
-const CACHE = "ak-schedule-ios27-v4";
+/* Расписание АК — Service Worker (iOS 27 PWA v6). */
+const CACHE = "ak-schedule-ios27-v6";
 const SHELL = [
   "./",
   "index.html",
-  "styles.css?v=2704",
-  "app.js?v=2704",
+  "styles.css?v=2706",
+  "app.js?v=2706",
   "manifest.webmanifest",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",

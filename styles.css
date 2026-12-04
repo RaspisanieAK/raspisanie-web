@@ -68,8 +68,7 @@
   --orb-1: rgba(0, 122, 255, 0.14);
   --orb-2: rgba(94, 92, 230, 0.10);
   --orb-3: rgba(40, 199, 80, 0.07);
-  --emblem-opacity: 0.08;
-  --emblem-filter: saturate(0.75);
+  --emblem-opacity: 0.065;
 
   /* Toast */
   --toast-bg: rgba(20, 22, 28, 0.86);
@@ -93,8 +92,8 @@ html[data-anim="fast"]   { --anim-scale: 0.55; }
 
 /* Режимы герба колледжа на фоне */
 html[data-emblem="off"]    { --emblem-opacity: 0; }
-html[data-emblem="subtle"] { --emblem-opacity: 0.075; }
-html[data-emblem="bright"] { --emblem-opacity: 0.17; }
+html[data-emblem="subtle"] { --emblem-opacity: 0.065; }
+html[data-emblem="bright"] { --emblem-opacity: 0.13; }
 
 /* Тёмная тема — явная и системная auto (100% синхронные токены) */
 html[data-theme="dark"] {
@@ -153,7 +152,6 @@ html[data-theme="dark"] {
   --orb-1: rgba(10, 132, 255, 0.20);
   --orb-2: rgba(94, 92, 230, 0.15);
   --orb-3: rgba(48, 209, 88, 0.09);
-  --emblem-filter: brightness(1.35) contrast(1.05) saturate(0.75);
 
   --toast-bg: rgba(42, 46, 56, 0.88);
   --toast-text: #f8fafc;
@@ -216,7 +214,6 @@ html[data-theme="dark"] {
     --orb-1: rgba(10, 132, 255, 0.20);
     --orb-2: rgba(94, 92, 230, 0.15);
     --orb-3: rgba(48, 209, 88, 0.09);
-    --emblem-filter: brightness(1.35) contrast(1.05) saturate(0.75);
 
     --toast-bg: rgba(42, 46, 56, 0.88);
     --toast-text: #f8fafc;
@@ -332,17 +329,69 @@ button, input, textarea {
   inset: 0;
   display: grid;
   place-items: center;
-  padding-top: 12vh;
   opacity: var(--emblem-opacity);
   transition: opacity calc(0.35s * var(--anim-scale)) ease;
 }
 
-.emblem-img {
-  width: min(76vw, 330px);
-  height: auto;
-  filter: var(--emblem-filter);
+.emblem-stage {
+  position: relative;
+  width: 285px;
+  height: 285px;
+  display: grid;
+  place-items: center;
+}
+
+.emblem-rings {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: emblemSpin calc(14s * var(--anim-scale)) linear infinite;
+  will-change: transform;
+}
+
+html[data-emblem="off"] .emblem-rings {
+  animation-play-state: paused;
+}
+
+.emblem-ring-outer {
+  position: absolute;
+  width: 274px;
+  height: 274px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--blue), var(--orange), var(--green), var(--blue));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.9px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1.9px), #000 calc(100% - 1.5px));
+}
+
+.emblem-ring-inner {
+  position: absolute;
+  width: 254px;
+  height: 254px;
+  border-radius: 50%;
+  border: 1.2px solid color-mix(in srgb, var(--blue) 22%, transparent);
+}
+
+.emblem-glyph {
+  position: relative;
+  width: 205px;
+  height: 205px;
+  background-color: var(--blue);
+  -webkit-mask-image: url("icons/emblem-ak.png");
+  mask-image: url("icons/emblem-ak.png");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
   user-select: none;
   -webkit-user-select: none;
+}
+
+@keyframes emblemSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
 }
 
 /* ==========================================================================
@@ -660,6 +709,7 @@ button, input, textarea {
   min-width: 0;
 }
 
+.live.in-break .live-status { color: var(--orange); }
 .live.upcoming .live-status { color: var(--blue); }
 .live.nextday .live-status  { color: var(--indigo); }
 .live-status span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -671,6 +721,11 @@ button, input, textarea {
   background: var(--green);
   flex: none;
   animation: livePulse 2s ease-out infinite;
+}
+
+.live.in-break .live-dot {
+  background: var(--orange);
+  animation: livePulseOrange 1.8s ease-out infinite;
 }
 
 .live.upcoming .live-dot {
@@ -687,6 +742,12 @@ button, input, textarea {
   0%   { box-shadow: 0 0 0 0 rgba(48, 209, 88, 0.55); }
   70%  { box-shadow: 0 0 0 7px rgba(48, 209, 88, 0); }
   100% { box-shadow: 0 0 0 0 rgba(48, 209, 88, 0); }
+}
+
+@keyframes livePulseOrange {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 149, 0, 0.55); }
+  70%  { box-shadow: 0 0 0 7px rgba(255, 149, 0, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 149, 0, 0); }
 }
 
 @keyframes livePulseBlue {
@@ -1040,6 +1101,7 @@ button, input, textarea {
 }
 
 .lesson.green .lesson-label { color: var(--green); }
+.lesson.orange .lesson-label.in-break { color: var(--orange); }
 
 .lesson-room {
   padding: 2.5px 8px;
@@ -1127,6 +1189,7 @@ button, input, textarea {
 .chip.green  { background: var(--green-soft); color: var(--green); }
 .chip.indigo { background: var(--indigo-soft); color: var(--indigo); }
 .chip.red    { background: var(--red-soft); color: var(--red); }
+.chip.break-chip { background: var(--fill); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 
 /* Встроенная короткая перемена (5–15 мин) */
 .inline-break {

@@ -12,16 +12,6 @@
   разбирает их и обновляет файлы в `data/`.
 - `.github/workflows/sync.yml` — запускает эту программу по расписанию.
 
-## Что нужно один раз сделать в настройках репозитория
-
-1. Settings → Pages → Source: Deploy from a branch, ветка `main`, папка `/ (root)`.
-2. Settings → Actions → General → Workflow permissions → **Read and write permissions**.
-   Без этого GitHub не сможет сохранять обновлённое расписание.
-
-## Обновить расписание вручную
-
-Actions → «Обновление расписания» → Run workflow.
-
 ## Автор
 
 @CleanSZ — https://t.me/CleanSZ

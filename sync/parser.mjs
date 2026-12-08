@@ -4,7 +4,7 @@
 // 2) Склейка разорванных на 2–3 строки времён вида «09.20-\n10.05» (не утекают в название предмета).
 // 3) Сохранение обеих половин пары и перерыва внутри пары (breakStartTime, breakEndTime, breakMinutes, halves).
 
-export const PARSER_VERSION = 4;
+export const PARSER_VERSION = 5;
 export const DEFAULT_COLLEGE_ADDRESS = "Академический колледж";
 
 const TIME_PREFIX_REGEX = /^(\d{1,2})[.:](\d{2})\s*[-–—]\s*(\d{1,2})[.:](\d{2})/;
@@ -16,9 +16,13 @@ const STRAY_TIME_ONLY_REGEX = /^(?:\d{1,2}[.:]\d{2}|[-–—]|\s)+$/;
 
 const DATE_REGEX = /(\d{2})\.(\d{2})/;
 const EXAM_NOTE_REGEX = /\(([^)]*(?:зач[её]т|экзамен|консультац|практик|дифф|контроль|пересдач|аттестац)[^)]*)\)/i;
-const SUBGROUP_REGEX = /\(([^)]*(?:подгрупп\S*|п\/г|группа\s*\d)[^)]*)\)/i;
+const SUBGROUP_REGEX = /\(([^)]*(?:подгрупп\S*|п\/г|группа\s*\d|\d\s*(?:-?я\s*)?групп\S*)[^)]*)\)/i;
+const SUBGROUP_INLINE_REGEX = /(\d\s*(?:-?я\s*)?(?:подгрупп[А-Яа-яЁё]*|п\/г|групп[А-Яа-яЁё]*)|(?:подгрупп[А-Яа-яЁё]*|п\/г|группа)\s*\d)/i;
+const LEAKED_ADDR_REGEX = /(?:^|\s)((?:ул\.|пр\.|пр-т|просп\.|пер\.|бул\.|пл\.|наб\.|ш\.|шоссе)\s*[А-ЯЁ][А-Яа-яЁё0-9.\-,\s]*)$/;
+const ADDR_WORD_START_REGEX = /^(?:ул\.|пр\.|пр-т|просп\.|пер\.|бул\.|пл\.|наб\.|ш\.|шоссе)$/i;
+const STRAY_TIME_TOKEN_REGEX = /(?:^|\s)\d{1,2}[.:]\d{2}(?:\s*[-–—](?:\s*\d{1,2}[.:]\d{2})?)?(?=\s|$)/g;
 
-const AUD_CAB_REGEX = /(?<![А-Яа-яЁёA-Za-z])(?:ауд\.?|каб\.?)\s*([0-9А-Яа-яЁёA-Za-z/-]+)/i;
+const AUD_CAB_REGEX = /(?<![А-Яа-яЁёA-Za-z])(?:ауд\.?|каб\.?)\s*([0-9А-Яа-яЁёA-Za-z-]+(?:\s*\/\s*[0-9А-Яа-яЁёA-Za-z-]+)?)/i;
 const K_DOT_ROOM_REGEX = /(?<![А-Яа-яЁёA-Za-z])к\.\s*([0-9][0-9А-Яа-яЁёA-Za-z/-]*)/i;
 const SPECIAL_ROOM_REGEX = /(?<![А-Яа-яЁёA-Za-z])(спорт\.?\s*зал|акт\.?\s*зал|читальн\S*\s*зал|тир|стадион|библиотек\S*|дистант\S*|онлайн|эиос|полигон|манеж)/i;
 const ROOM_LOOK_REGEX = /(?:^\d{2,4}[А-Яа-яЁёA-Za-z/-]*$|(?:ауд|каб|ул|пр|корп|спорт|акт|зал|тир|дистант|онлайн|эиос|библиотек|стадион|полигон|манеж))/i;
@@ -245,6 +249,37 @@ function repairSplitParenthesis(subj, room) {
   return [subj, room];
 }
 
+function repairLeakedAddress(subj, room) {
+  const match = subj.match(LEAKED_ADDR_REGEX);
+  if (!match) return [subj, room];
+  const leaked = match[1].trim().replace(/,+$/, "");
+  const fixedSubj = subj.slice(0, match.index).trim();
+  if (!fixedSubj || !leaked) return [subj, room];
+  const fixedRoom = !room
+    ? leaked
+    : /^\d/.test(room)
+    ? `${leaked} ${room}`
+    : `${leaked}, ${room}`;
+  return [fixedSubj, fixedRoom];
+}
+
+function splitCombinedExamAndSubgroup(exam, subgroup) {
+  if (!exam || subgroup) return [exam, subgroup];
+  const m = exam.match(SUBGROUP_INLINE_REGEX);
+  if (!m) return [exam, subgroup];
+  const extractedSub = m[1].trim().replace(/[,;:.]+$/, "");
+  const remainingExam = norm(
+    (exam.slice(0, m.index) + exam.slice(m.index + m[0].length)).replace(/^[\s,;:\-/]+|[\s,;:\-/]+$/g, "")
+  );
+  return [remainingExam || null, extractedSub || null];
+}
+
+function cleanRoomText(s) {
+  return norm(s)
+    .replace(/Спортплощадк\s+а\b/gi, "Спортплощадка")
+    .replace(/\s*\/\s*/g, "/");
+}
+
 function parseDayLabel(dChars, dayIndex) {
   // Группируем по вертикальным столбцам, чтобы многострочные вертикальные подписи
   // («Понедельник» + «30.11» в соседних столбцах) не перемешивались при сортировке по Y.
@@ -404,10 +439,10 @@ function extractTimeLines(timeCandidates) {
     let dashRowIdx = -1;
     let mEnd = null;
 
-    for (let nextIdx = rIdx + 1; nextIdx < Math.min(rawRows.length, rIdx + 4); nextIdx++) {
+    for (let nextIdx = rIdx + 1; nextIdx < Math.min(rawRows.length, rIdx + 7); nextIdx++) {
       if (usedRows.has(nextIdx)) continue;
       const rNext = rawRows[nextIdx];
-      if (rNext.y - r1.y > 22) break;
+      if (rNext.y - r1.y > 44) break;
       if (Math.abs(rNext.x0 - r1.x0) > 22) continue;
 
       if (dashRowIdx === -1 && ONLY_DASH_REGEX.test(rNext.leadJoined)) {
@@ -512,7 +547,7 @@ export function parsePageChars(chars, fallbackGroup, today = new Date()) {
   for (const words of rowWordLists) {
     const segs = groupWordsIntoSegments(words, 9.0);
     const cand = segs[segs.length - 1];
-    if (cand && cand.x0 >= minAllowedRoomX && cand.x0 >= audAnchorX - 46 && ROOM_LOOK_REGEX.test(cand.text)) {
+    if (cand && cand.x0 >= minAllowedRoomX && cand.x0 >= audAnchorX - 62 && ROOM_LOOK_REGEX.test(cand.text)) {
       detectedRoomXs.push(cand.x0);
     }
   }
@@ -533,9 +568,16 @@ export function parsePageChars(chars, fallbackGroup, today = new Date()) {
     const rowSubj = [];
     const rowRoom = [];
     let openParens = 0;
+    let inRowRoom = false;
     for (const w of words) {
-      const toRoom = w.x0 >= xRoomStart && !(openParens > 0 && w.text.endsWith(")"));
+      const startsAddressInRightHalf =
+        openParens <= 0 && w.x0 >= minAllowedRoomX && ADDR_WORD_START_REGEX.test(w.text);
+      const toRoom =
+        inRowRoom ||
+        startsAddressInRightHalf ||
+        (w.x0 >= xRoomStart && !(openParens > 0 && w.text.endsWith(")")));
       if (toRoom) {
+        inRowRoom = true;
         rowRoom.push(w);
       } else {
         rowSubj.push(w);
@@ -617,8 +659,14 @@ export function parsePageChars(chars, fallbackGroup, today = new Date()) {
   const days = [];
   for (let dIdx = 0; dIdx < daySlotGroups.length; dIdx++) {
     const daySlots = daySlotGroups[dIdx];
-    const dTop = daySlots[0].top - 4.5;
-    const dBot = daySlots[daySlots.length - 1].bottom + 4.5;
+    const prevGroup = dIdx > 0 ? daySlotGroups[dIdx - 1] : null;
+    const nextGroup = dIdx + 1 < daySlotGroups.length ? daySlotGroups[dIdx + 1] : null;
+    const dTop = prevGroup
+      ? (prevGroup[prevGroup.length - 1].bottom + daySlots[0].top) / 2
+      : daySlots[0].top - 12;
+    const dBot = nextGroup
+      ? (daySlots[daySlots.length - 1].bottom + nextGroup[0].top) / 2
+      : daySlots[daySlots.length - 1].bottom + 12;
 
     const dChars = dayColChars.filter((c) => c.yMid >= dTop && c.yMid <= dBot);
     const [dayName, shortDay, dateStr] = parseDayLabel(dChars, dIdx);
@@ -646,17 +694,23 @@ export function parsePageChars(chars, fallbackGroup, today = new Date()) {
       );
 
       [rawSubject, rawRoom] = repairSplitParenthesis(rawSubject, rawRoom);
+      [rawSubject, rawRoom] = repairLeakedAddress(rawSubject, rawRoom);
+      rawRoom = cleanRoomText(rawRoom);
 
       // Отсекаем пустые строки и случайный «шум» из одних цифр времени без предмета
       if ((!rawSubject || STRAY_TIME_ONLY_REGEX.test(rawSubject)) && !rawRoom) continue;
+      rawSubject = norm(rawSubject.replace(STRAY_TIME_TOKEN_REGEX, " "));
+      if (!rawSubject && !rawRoom) continue;
 
       let examNote = null;
       let subgroupNote = null;
       [rawSubject, examNote] = extractExamNote(rawSubject);
       let cleanSubj;
       [cleanSubj, subgroupNote] = extractSubgroupNote(rawSubject);
+      [examNote, subgroupNote] = splitCombinedExamAndSubgroup(examNote, subgroupNote);
 
-      const [roomNum, parsedAddress] = splitRoomAndAddress(rawRoom);
+      const [roomNumRaw, parsedAddress] = splitRoomAndAddress(rawRoom);
+      const roomNum = cleanRoomText(roomNumRaw);
       const finalAddress = parsedAddress
         ? parsedAddress
         : REMOTE_ROOM_REGEX.test(rawRoom) || REMOTE_ROOM_REGEX.test(roomNum)
@@ -692,6 +746,18 @@ export function parsePageChars(chars, fallbackGroup, today = new Date()) {
       lessons.push(lesson);
     }
 
+    for (let li = 1; li < lessons.length; li++) {
+      const prev = lessons[li - 1];
+      const cur = lessons[li];
+      if (/^Спортплощадк$/i.test(prev.roomNumber) && /^а\s+(.+)$/i.test(cur.roomNumber)) {
+        prev.roomNumber = "Спортплощадка";
+        prev.rawRoom = "Спортплощадка";
+        const restRoom = cur.roomNumber.replace(/^а\s+/i, "").trim();
+        cur.roomNumber = restRoom;
+        cur.rawRoom = cur.rawRoom.replace(/^а\s+/i, "").trim();
+      }
+    }
+
     days.push({ dayName, shortDayName: shortDay, dateStr, isoDate, lessons });
   }
 
@@ -701,6 +767,47 @@ export function parsePageChars(chars, fallbackGroup, today = new Date()) {
 /**
  * Основная точка входа: массив страниц PDF (массив массивов CharBox) -> расписание.
  */
+function inferMissingDates(days) {
+  const dowIndex = (name) => {
+    const low = String(name || "").toLowerCase();
+    return WEEKDAYS.findIndex((w) => low.includes(w[0]));
+  };
+  const shiftIso = (iso, deltaDays) => {
+    const d = new Date(iso + "T12:00:00Z");
+    if (Number.isNaN(d.getTime())) return null;
+    d.setUTCDate(d.getUTCDate() + deltaDays);
+    const nextIso = d.toISOString().slice(0, 10);
+    const dd = String(d.getUTCDate()).padStart(2, "0");
+    const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+    return { isoDate: nextIso, dateStr: `${dd}.${mm}` };
+  };
+
+  for (let i = 0; i < days.length; i++) {
+    if (days[i].isoDate && days[i].dateStr) continue;
+    const curDow = dowIndex(days[i].dayName);
+    // Ищем ближайшего соседа с валидной датой
+    let anchorIdx = -1;
+    for (let dist = 1; dist < days.length; dist++) {
+      if (i - dist >= 0 && days[i - dist].isoDate) { anchorIdx = i - dist; break; }
+      if (i + dist < days.length && days[i + dist].isoDate) { anchorIdx = i + dist; break; }
+    }
+    if (anchorIdx === -1) continue;
+    const ancDow = dowIndex(days[anchorIdx].dayName);
+    let delta = i - anchorIdx;
+    if (curDow !== -1 && ancDow !== -1) {
+      delta = curDow - ancDow;
+      if (i > anchorIdx && delta <= 0) delta += 7;
+      if (i < anchorIdx && delta >= 0) delta -= 7;
+    }
+    const inferred = shiftIso(days[anchorIdx].isoDate, delta);
+    if (inferred) {
+      days[i].isoDate = inferred.isoDate;
+      days[i].dateStr = inferred.dateStr;
+    }
+  }
+  return days;
+}
+
 export function parsePdfPages(pagesChars, fallbackGroup = "", today = new Date()) {
   const allDays = [];
   let group = fallbackGroup;
@@ -711,5 +818,6 @@ export function parsePdfPages(pagesChars, fallbackGroup = "", today = new Date()
     if (p === 0 && res.group) group = res.group;
     allDays.push(...res.days);
   }
+  inferMissingDates(allDays);
   return { group, days: allDays };
 }

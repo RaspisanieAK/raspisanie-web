@@ -1,5 +1,5 @@
 // Скачивает расписание с сайта колледжа, разбирает PDF и сохраняет готовые JSON в data/.
-import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { extractPages } from "./pdf.mjs";
@@ -154,6 +154,18 @@ async function main() {
       }
     }
     await sleep(150);
+  }
+
+  // Чистим устаревшие JSON (например, d-116-1.json после смены PDF на d-116.json),
+  // но только если успешно разобрали большинство групп.
+  if (index.length >= Math.max(10, Math.floor(links.length * 0.5))) {
+    const activeFiles = new Set(index.map((g) => `${g.slug}.json`));
+    for (const file of readdirSync(groupsDir)) {
+      if (file.endsWith(".json") && !activeFiles.has(file)) {
+        unlinkSync(join(groupsDir, file));
+        changed = true;
+      }
+    }
   }
 
   // Время «обновлено» меняем только когда расписание реально поменялось,

@@ -1,8 +1,14 @@
-/* Расписание АК — iOS 27 Liquid Glass PWA (v1.0.0-beta). Чистый JS без сборки. */
+/* Расписание АК — iOS 27 Liquid Glass PWA (v1.1.0-beta). Чистый JS без сборки. */
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.0.0-beta";
+  const APP_VERSION = "1.1.0-beta";
+  const IS_DEV_HOST =
+    location.hostname.endsWith(".workers.dev") ||
+    location.hostname.endsWith(".pages.dev") ||
+    location.hostname === "localhost" ||
+    location.hostname === "127.0.0.1";
+  const PROD_DATA_BASE = "https://raspisanieak.github.io/raspisanie-web/data/";
   const $ = (id) => document.getElementById(id);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
   const html = document.documentElement;
@@ -40,6 +46,7 @@
     noteTarget: null,
     fakeNow: null,
     fakeDay: null,
+    slideDir: 0,
   };
 
   const notesKey = "ak.notes";
@@ -64,6 +71,8 @@
     moon: '<svg class="sf-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.2A7.5 7.5 0 0 1 9.8 4.5a7.5 7.5 0 1 0 9.7 9.7z"/></svg>',
     clock: '<svg class="sf-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
     chevRight: '<svg class="sf-icon row-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg>',
+    chevLeftSm: '<svg class="sf-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6.5-5.5 5.5 5.5 5.5"/></svg>',
+    chevRightSm: '<svg class="sf-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg>',
   };
 
   const MONTHS_GEN = [
@@ -286,9 +295,25 @@
     return resp.json();
   }
 
+  async function fetchDataJson(relPath, force) {
+    const bust = force
+      ? "?t=" + Date.now()
+      : IS_DEV_HOST
+      ? "?t=" + Math.floor(Date.now() / 60000)
+      : "";
+    if (IS_DEV_HOST) {
+      try {
+        return await fetchJson(PROD_DATA_BASE + relPath + bust);
+      } catch {
+        return await fetchJson("data/" + relPath + bust);
+      }
+    }
+    return fetchJson("data/" + relPath + bust);
+  }
+
   async function loadIndex(force) {
     try {
-      const index = await fetchJson("data/index.json" + (force ? "?t=" + Date.now() : ""));
+      const index = await fetchDataJson("index.json", force);
       S.index = index;
       S.isOffline = false;
       LS.set("ak.index", index);
@@ -299,10 +324,74 @@
     return S.index;
   }
 
+  const WEEKDAY_ORDER = ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"];
+
+  function normalizeSchedule(data) {
+    if (!data || !Array.isArray(data.days)) return data;
+    const days = data.days;
+    const dowIdx = (name) => {
+      const low = String(name || "").toLowerCase();
+      return WEEKDAY_ORDER.findIndex((w) => low.includes(w));
+    };
+    const shiftIso = (iso, delta) => {
+      const d = new Date(iso + "T12:00:00Z");
+      if (Number.isNaN(d.getTime())) return null;
+      d.setUTCDate(d.getUTCDate() + delta);
+      return {
+        isoDate: d.toISOString().slice(0, 10),
+        dateStr: `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}`,
+      };
+    };
+
+    // Восстанавливаем пропущенные даты (например, пустая среда у 17 групп в старом JSON)
+    for (let i = 0; i < days.length; i++) {
+      if (days[i].isoDate && days[i].dateStr) continue;
+      let anchor = -1;
+      for (let dist = 1; dist < days.length; dist++) {
+        if (i - dist >= 0 && days[i - dist].isoDate) { anchor = i - dist; break; }
+        if (i + dist < days.length && days[i + dist].isoDate) { anchor = i + dist; break; }
+      }
+      if (anchor !== -1) {
+        const curDow = dowIdx(days[i].dayName);
+        const ancDow = dowIdx(days[anchor].dayName);
+        let delta = i - anchor;
+        if (curDow !== -1 && ancDow !== -1) {
+          delta = curDow - ancDow;
+          if (i > anchor && delta <= 0) delta += 7;
+          if (i < anchor && delta >= 0) delta -= 7;
+        }
+        const fixed = shiftIso(days[anchor].isoDate, delta);
+        if (fixed) {
+          days[i].isoDate = fixed.isoDate;
+          days[i].dateStr = fixed.dateStr;
+        }
+      }
+      if (!days[i].isoDate) {
+        days[i].isoDate = `day-${i}`;
+      }
+    }
+
+    // Чистим мелкие артефакты парсинга на лету (Спортплощадк / а 501 и лишние перенесённые цифры времени)
+    for (const day of days) {
+      const lessons = day.lessons || [];
+      for (let i = 0; i < lessons.length; i++) {
+        const l = lessons[i];
+        if (typeof l.roomNumber === "string") {
+          l.roomNumber = l.roomNumber.replace(/Спортплощадк\s+а\b/gi, "Спортплощадка");
+        }
+        if (i > 0 && /^Спортплощадк$/i.test(lessons[i - 1].roomNumber || "") && /^а\s+(.+)$/i.test(l.roomNumber || "")) {
+          lessons[i - 1].roomNumber = "Спортплощадка";
+          l.roomNumber = l.roomNumber.replace(/^а\s+/i, "").trim();
+        }
+      }
+    }
+    return data;
+  }
+
   async function loadSchedule(slug, force = false) {
     const cacheKey = "ak.schedule." + slug;
     try {
-      const data = await fetchJson(`data/s/${slug}.json` + (force ? "?t=" + Date.now() : ""));
+      const data = normalizeSchedule(await fetchDataJson(`s/${slug}.json`, force));
       const hasDiff = detectScheduleChanges(slug, data);
       S.schedule = data;
       S.isOffline = false;
@@ -310,7 +399,7 @@
       return { data, hasDiff };
     } catch (e) {
       S.isOffline = true;
-      const cached = LS.get(cacheKey, null);
+      const cached = normalizeSchedule(LS.get(cacheKey, null));
       if (!cached) throw e;
       S.schedule = cached;
       S.changes = LS.get("ak.changes." + slug, {});
@@ -475,17 +564,26 @@
         ? `${st.nextLesson.startTime}${roomLabel(st.nextLesson) ? " • " + roomLabel(st.nextLesson) : ""}`
         : "";
 
+      const tileMain = inFive ? `${breakLeft}м` : (l.roomNumber || `${left}м`);
+      const tileSub = inFive ? "пауза" : (l.roomNumber ? "ауд." : "ост.");
       return `
         <section class="live${inFive ? " in-break" : ""}" aria-label="Текущая пара">
-          <div class="live-top">
-            <span class="live-status"><i class="live-dot"></i><span>${esc(statusLeft)}</span></span>
-            <span class="live-left">${esc(statusRight)}</span>
-          </div>
-          <div class="live-subject">${esc(l.subject)}</div>
-          <div class="live-chips">
-            <span class="live-chip time">${esc(l.startTime)} – ${esc(l.endTime)}</span>
-            ${room ? `<span class="live-chip room">${esc(room)}</span>` : ""}
-            ${breakChip}
+          <div class="live-grid">
+            <div class="live-body">
+              <div class="live-top">
+                <span class="live-status"><i class="live-dot"></i><span>${esc(statusLeft)}</span></span>
+              </div>
+              <div class="live-subject">${esc(l.subject)}</div>
+              <div class="live-chips">
+                <span class="live-chip time">${esc(l.startTime)} – ${esc(l.endTime)}</span>
+                <span class="live-chip accent">${esc(statusRight)}</span>
+                ${breakChip}
+              </div>
+            </div>
+            <div class="live-tile" aria-hidden="true">
+              <strong>${esc(tileMain)}</strong>
+              <span>${esc(tileSub)}</span>
+            </div>
           </div>
           <div class="live-bar${inFive ? " in-five" : ""}">
             <i style="width:${pct}%"></i>
@@ -500,17 +598,25 @@
 
     if (st.kind === "upcoming") {
       const l = st.lesson;
-      const room = roomLabel(l);
+      const tileMain = l.roomNumber || l.startTime;
+      const tileSub = l.roomNumber ? "ауд." : "старт";
       return `
         <section class="live upcoming is-clickable" data-jump-iso="${esc(st.day.isoDate)}" aria-label="Следующая пара">
-          <div class="live-top">
-            <span class="live-status"><i class="live-dot"></i><span>Следующая • ${l.pairNumber} пара</span></span>
-            <span class="live-left">Через ${formatDuration(st.until)}</span>
-          </div>
-          <div class="live-subject">${esc(l.subject)}</div>
-          <div class="live-chips">
-            <span class="live-chip time">${esc(l.startTime)} – ${esc(l.endTime)}</span>
-            ${room ? `<span class="live-chip room">${esc(room)}</span>` : ""}
+          <div class="live-grid">
+            <div class="live-body">
+              <div class="live-top">
+                <span class="live-status"><i class="live-dot"></i><span>Следующая • ${l.pairNumber} пара</span></span>
+              </div>
+              <div class="live-subject">${esc(l.subject)}</div>
+              <div class="live-chips">
+                <span class="live-chip room">Через ${formatDuration(st.until)}</span>
+                <span class="live-chip time">${esc(l.startTime)} – ${esc(l.endTime)}</span>
+              </div>
+            </div>
+            <div class="live-tile" aria-hidden="true">
+              <strong>${esc(tileMain)}</strong>
+              <span>${esc(tileSub)}</span>
+            </div>
           </div>
         </section>`;
     }
@@ -520,18 +626,26 @@
       const l = st.firstLesson;
       const room = roomLabel(l);
       const badge = isTomorrow(d.isoDate) ? `Завтра • ${d.shortDayName}` : `${d.shortDayName}, ${d.dateStr || ""}`.trim();
-      const statusText = st.todayFinished ? "На сегодня пары закончились" : "Ближайший учебный день";
+      const statusText = st.todayFinished ? "На сегодня всё" : "Ближайший день";
+      const pairsWord = pluralPairs(st.count).replace(/^\d+\s*/, "");
       return `
         <section class="live nextday is-clickable" data-jump-iso="${esc(d.isoDate)}" aria-label="Ближайший учебный день">
-          <div class="live-top">
-            <span class="live-status"><i class="live-dot"></i><span>${esc(statusText)}</span></span>
-            <span class="live-left">${esc(badge)}</span>
-          </div>
-          <div class="live-subject">${esc(l.subject)}</div>
-          <div class="live-chips">
-            <span class="live-chip indigo">${esc(pluralPairs(st.count))}</span>
-            <span class="live-chip time">Старт в ${esc(l.startTime)}</span>
-            ${room ? `<span class="live-chip room">${esc(room)}</span>` : ""}
+          <div class="live-grid">
+            <div class="live-body">
+              <div class="live-top">
+                <span class="live-status"><i class="live-dot"></i><span>${esc(statusText)}</span></span>
+                <span class="live-left">${esc(badge)}</span>
+              </div>
+              <div class="live-subject">${esc(l.subject)}</div>
+              <div class="live-chips">
+                <span class="live-chip time">К ${esc(l.startTime)}</span>
+                ${room ? `<span class="live-chip room">${esc(room)}</span>` : ""}
+              </div>
+            </div>
+            <div class="live-tile" aria-hidden="true">
+              <strong>${esc(st.count)}</strong>
+              <span>${esc(pairsWord)}</span>
+            </div>
           </div>
         </section>`;
     }
@@ -544,6 +658,34 @@
   function currentDay() {
     const days = S.schedule?.days || [];
     return days.find((d) => d.isoDate === S.selectedIso) || days[0] || null;
+  }
+
+  function dayHasNotes(day) {
+    if (!day || !S.slug) return false;
+    const prefix = `${S.slug}|${day.isoDate}|`;
+    return Object.keys(notes).some((k) => k.startsWith(prefix) && notes[k]);
+  }
+
+  function homeDayInfo() {
+    const days = S.schedule?.days || [];
+    if (!days.length) return null;
+    const today = todayIso();
+    const todayObj = days.find((d) => d.isoDate === today);
+    if (todayObj) return { iso: todayObj.isoDate, label: "Сегодня", isToday: true };
+    const nextObj = days.find((d) => d.isoDate > today && d.lessons.filter(subgroupVisible).length > 0);
+    if (nextObj) return { iso: nextObj.isoDate, label: "Ближайший", isToday: false };
+    return { iso: days[0].isoDate, label: "В начало", isToday: false };
+  }
+
+  function switchToDay(iso) {
+    if (!iso || iso === S.selectedIso) return;
+    const days = S.schedule?.days || [];
+    const curIdx = days.findIndex((d) => d.isoDate === S.selectedIso);
+    const nextIdx = days.findIndex((d) => d.isoDate === iso);
+    S.slideDir = curIdx !== -1 && nextIdx !== -1 ? (nextIdx > curIdx ? 1 : -1) : 0;
+    S.selectedIso = iso;
+    render();
+    S.slideDir = 0;
   }
 
   function renderWeek() {
@@ -562,10 +704,14 @@
           : "";
         const num = rawNum ? String(parseInt(rawNum, 10)) : d.shortDayName;
         const hasLessons = d.lessons.filter(subgroupVisible).length > 0;
+        const hasNote = dayHasNotes(d);
         return `<button type="button" class="day-chip${isToday ? " today" : ""}${sel ? " selected" : ""}" data-iso="${esc(d.isoDate)}">
           <span class="dow">${esc(letter)}</span>
           <span class="num">${esc(num)}</span>
-          <span class="dot" style="visibility:${hasLessons ? "visible" : "hidden"}"></span>
+          <span class="day-dots" aria-hidden="true">
+            ${hasLessons ? '<span class="dot"></span>' : ""}
+            ${hasNote ? '<span class="dot note-dot"></span>' : ""}
+          </span>
         </button>`;
       })
       .join("");
@@ -574,21 +720,35 @@
 
   function renderDayHead(day) {
     const lessons = day.lessons.filter(subgroupVisible);
-    const span = lessons.length
-      ? `${pluralPairs(lessons.length)} • ${lessons[0].startTime} – ${lessons[lessons.length - 1].endTime}`
-      : "Выходной";
     const isToday = day.isoDate === todayIso();
+    const home = homeDayInfo();
+    const showHomeBtn = Boolean(home && home.iso !== day.isoDate);
+    let todayBtnHtml = "";
+    if (showHomeBtn) {
+      const days = S.schedule?.days || [];
+      const curIdx = days.findIndex((d) => d.isoDate === day.isoDate);
+      const homeIdx = days.findIndex((d) => d.isoDate === home.iso);
+      const isBack = homeIdx !== -1 && curIdx !== -1 ? homeIdx < curIdx : home.iso < day.isoDate;
+      todayBtnHtml = `<button class="today-pill${home.isToday ? " is-today" : ""}" id="jumpToday" type="button" data-jump-iso="${esc(home.iso)}" aria-label="Перейти: ${esc(home.label)}">${isBack ? ICON.chevLeftSm : ""}<span>${esc(home.label)}</span>${!isBack ? ICON.chevRightSm : ""}</button>`;
+    }
+    const statsHtml = lessons.length
+      ? `<div class="day-stats">
+           <span class="day-stat accent">${esc(pluralPairs(lessons.length))}</span>
+           <span class="day-stat">${esc(lessons[0].startTime)} – ${esc(lessons[lessons.length - 1].endTime)}</span>
+         </div>`
+      : `<div class="day-stats"><span class="day-stat">Выходной</span></div>`;
     return `
       <div class="day-head">
         <div class="day-head-info">
           ${isToday ? '<div class="kicker">Сегодня</div>' : ""}
           <h1>${esc(humanDate(day))}</h1>
-          <div class="sub">${esc(span)}${lessons.length ? " • тап по паре для заметки" : ""}</div>
+          ${statsHtml}
         </div>
         ${
-          lessons.length
+          showHomeBtn || lessons.length
             ? `<div class="day-actions">
-                 <button class="share-btn" id="shareDay" type="button" aria-label="Поделиться расписанием">${ICON.share}</button>
+                 ${todayBtnHtml}
+                 ${lessons.length ? `<button class="share-btn" id="shareDay" type="button" aria-label="Поделиться расписанием">${ICON.share}</button>` : ""}
                </div>`
             : ""
         }
@@ -621,7 +781,7 @@
       : `${lesson.pairNumber} пара`;
 
     return `
-      <button type="button" class="lesson ${tone}${finished ? " finished" : ""}" data-pair="${lesson.pairNumber}">
+      <button type="button" class="lesson ${tone}${ongoing ? " is-ongoing" : ""}${inBreakNow ? " is-in-break" : ""}${finished ? " finished" : ""}" data-pair="${lesson.pairNumber}">
         <span class="lesson-time">
           <span class="start">${esc(lesson.startTime)}</span>
           <span class="end">${esc(lesson.endTime)}</span>
@@ -745,20 +905,19 @@
       return;
     }
 
+    const slideClass = S.slideDir > 0 ? " slide-next" : S.slideDir < 0 ? " slide-prev" : "";
     content.innerHTML =
       renderLive() +
       renderWeek() +
-      renderDayHead(day) +
-      `<div class="list">${renderList(day)}</div>`;
+      `<div class="day-view${slideClass}">${renderDayHead(day)}<div class="list">${renderList(day)}</div></div>`;
 
-    // Клик по Live-карточке (переход на нужный учебный день)
+    // Клик по Live-карточке или кнопке «Сегодня»
     content.querySelectorAll("[data-jump-iso]").forEach((el) => {
       el.addEventListener("click", () => {
         const iso = el.dataset.jumpIso;
         if (iso && iso !== S.selectedIso) {
           vibrate(5);
-          S.selectedIso = iso;
-          render();
+          switchToDay(iso);
         }
       });
     });
@@ -768,8 +927,7 @@
       chip.addEventListener("click", () => {
         if (chip.dataset.iso === S.selectedIso) return;
         vibrate(5);
-        S.selectedIso = chip.dataset.iso;
-        render();
+        switchToDay(chip.dataset.iso);
       });
     });
 
@@ -798,6 +956,24 @@
         left: sel.offsetLeft - week.clientWidth / 2 + sel.clientWidth / 2,
         behavior: "smooth",
       });
+    }
+    syncBottomDock(day);
+  }
+
+  function syncBottomDock(day) {
+    const btnToday = $("dockToday");
+    const lblToday = $("dockTodayLabel");
+    const btnShare = $("dockShare");
+    const home = homeDayInfo();
+    if (btnToday && lblToday && home) {
+      const atHome = Boolean(day && day.isoDate === home.iso);
+      lblToday.textContent = home.label;
+      btnToday.classList.toggle("active", atHome);
+      btnToday.classList.toggle("is-away", !atHome);
+    }
+    if (btnShare) {
+      const hasLessons = Boolean(day && day.lessons.filter(subgroupVisible).length > 0);
+      btnShare.disabled = !hasLessons;
     }
   }
 
@@ -959,6 +1135,7 @@
       });
     });
     document.body.style.overflow = "hidden";
+    document.body.classList.add("sheet-open");
     openSheetId = id;
   }
 
@@ -979,6 +1156,7 @@
       if (!$("backdrop").classList.contains("show")) $("backdrop").hidden = true;
     }, 280);
     document.body.style.overflow = "";
+    document.body.classList.remove("sheet-open");
   }
 
   // ─────────────── сегмент-контролы, тема, герб и анимации ───────────────
@@ -1092,8 +1270,7 @@
         const nextIdx = dx < 0 ? idx + 1 : idx - 1;
         if (nextIdx >= 0 && nextIdx < days.length) {
           vibrate(5);
-          S.selectedIso = days[nextIdx].isoDate;
-          render();
+          switchToDay(days[nextIdx].isoDate);
         }
       },
       { passive: true }
@@ -1164,6 +1341,30 @@
   function bindUi() {
     $("btnGroups").addEventListener("click", openGroupPicker);
     $$(".js-groups").forEach((b) => b.addEventListener("click", openGroupPicker));
+
+    const dockToday = $("dockToday");
+    if (dockToday) {
+      dockToday.addEventListener("click", () => {
+        vibrate(5);
+        const home = homeDayInfo();
+        if (home && home.iso !== S.selectedIso) {
+          switchToDay(home.iso);
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+    const dockShare = $("dockShare");
+    if (dockShare) {
+      dockShare.addEventListener("click", () => {
+        const d = currentDay();
+        if (!d || !d.lessons.filter(subgroupVisible).length) {
+          toast("В этот день пар нет");
+          return;
+        }
+        vibrate(6);
+        EXT.openShare(d);
+      });
+    }
 
     $("groupSearch").addEventListener("input", renderGroups);
     $("searchClear").addEventListener("click", () => {
@@ -2065,7 +2266,7 @@
       `Группа: ${S.schedule?.groupName || "не выбрана"} (${S.slug || "-"})`,
       `Подгруппа: ${S.subgroup} • Тема: ${S.theme} • Герб: ${S.emblem}`,
       `Экран: ${window.innerWidth}x${window.innerHeight} @${window.devicePixelRatio || 1}x • ${os} (${standalone ? "PWA" : "браузер"})`,
-      `Сеть: ${S.isOffline ? "офлайн (кэш)" : "онлайн"} • Обновлено: ${S.index?.generatedAt || "-"}`,
+      `Сеть: ${S.isOffline ? "офлайн (кэш)" : "онлайн"} (${IS_DEV_HOST ? "тест → прод" : "основной"}) • Обновлено: ${S.index?.generatedAt || "-"}`,
       `Описание: `,
     ].join("\n");
   }

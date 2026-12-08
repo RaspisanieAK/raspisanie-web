@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=2706" />
+  <link rel="stylesheet" href="styles.css?v=2708" />
 </head>
 <body>
   <!-- Атмосферный фон Liquid Glass + оригинальный герб Академического колледжа -->
@@ -46,7 +46,7 @@
           <span class="head-meta">
             <span id="statusDot" class="status-dot" aria-hidden="true"></span>
             <span id="updatedAt">загрузка…</span>
-            <span class="beta-tag">1.0.0-beta</span>
+            <span class="beta-tag">1.1.0-beta</span>
           </span>
         </button>
 
@@ -114,13 +114,53 @@
 
   <footer class="page-footer">
     <div class="footer-row">
-      <button id="btnBetaFooter" class="footer-link" type="button">Расписание АК • 1.0.0-beta</button>
+      <button id="btnBetaFooter" class="footer-link" type="button">Расписание АК • 1.1.0-beta</button>
       <span aria-hidden="true">•</span>
       <a href="https://t.me/raspisanieAK" target="_blank" rel="noopener">Канал</a>
       <span aria-hidden="true">•</span>
       <a href="https://github.com/RaspisanieAK/raspisanie-web" target="_blank" rel="noopener">GitHub</a>
     </div>
   </footer>
+
+  <!-- Парящая стеклянная нижняя панель (iOS 27 Floating Liquid Glass Dock) -->
+  <nav id="bottomDock" class="bottom-dock" aria-label="Быстрая навигация">
+    <button id="dockToday" class="dock-btn active" type="button">
+      <svg class="sf-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/>
+        <path d="M8 3.2v3.3M16 3.2v3.3M3.5 9.8h17"/>
+        <circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/>
+      </svg>
+      <span id="dockTodayLabel">Сегодня</span>
+    </button>
+    <button class="dock-btn js-groups" type="button">
+      <svg class="sf-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="9.5" cy="8.5" r="3"/>
+        <path d="M3.8 18.8c1-2.8 3.1-4.3 5.7-4.3s4.7 1.5 5.7 4.3"/>
+        <circle cx="16.5" cy="9.5" r="2.3"/>
+        <path d="M16.5 14.8c1.8.2 3.2 1.4 3.8 3.5"/>
+      </svg>
+      <span>Группы</span>
+    </button>
+    <button id="dockShare" class="dock-btn" type="button">
+      <svg class="sf-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 15V4"/>
+        <path d="m8 8 4-4 4 4"/>
+        <path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+      </svg>
+      <span>Фото</span>
+    </button>
+    <button class="dock-btn js-menu" type="button">
+      <svg class="sf-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 7h16"/>
+        <path d="M4 12h16"/>
+        <path d="M4 17h16"/>
+        <circle cx="9" cy="7" r="2.2" class="sf-knob"/>
+        <circle cx="15.5" cy="12" r="2.2" class="sf-knob"/>
+        <circle cx="10.5" cy="17" r="2.2" class="sf-knob"/>
+      </svg>
+      <span>Меню</span>
+    </button>
+  </nav>
 
   <!-- Подсказка установки PWA на iPhone (Safari) -->
   <div id="installHint" class="install-hint" hidden>
@@ -316,7 +356,7 @@
   <section id="sheetBeta" class="sheet" hidden aria-label="О бета-версии">
     <div class="sheet-grabber" aria-hidden="true"></div>
     <div class="sheet-head">
-      <span class="sheet-title">Версия 1.0.0-beta</span>
+      <span class="sheet-title">Версия 1.1.0-beta</span>
       <button class="sheet-close" data-close type="button">Понятно</button>
     </div>
     <div id="betaBody" class="sheet-content"></div>
@@ -330,6 +370,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=2706"></script>
+  <script src="app.js?v=2708"></script>
 </body>
 </html>

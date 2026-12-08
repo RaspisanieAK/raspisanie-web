@@ -26,8 +26,8 @@
   --purple: #af52de;
 
   /* Liquid Glass — оптические слои */
-  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.62) 100%);
-  --glass-pill-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.66) 100%);
+  --glass-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.62) 100%);
+  --glass-pill-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.68) 100%);
   --glass-sheet-bg: rgba(245, 247, 252, 0.88);
   --glass-row-bg: rgba(255, 255, 255, 0.76);
   --glass-ring: rgba(15, 23, 42, 0.06);
@@ -65,9 +65,9 @@
   --live-tick: rgba(255, 255, 255, 0.94);
 
   /* Атмосферный фон и герб */
-  --orb-1: rgba(0, 122, 255, 0.14);
-  --orb-2: rgba(94, 92, 230, 0.10);
-  --orb-3: rgba(40, 199, 80, 0.07);
+  --orb-1: rgba(0, 122, 255, 0.22);
+  --orb-2: rgba(94, 92, 230, 0.16);
+  --orb-3: rgba(48, 176, 199, 0.13);
   --emblem-opacity: 0.065;
 
   /* Toast */
@@ -116,15 +116,15 @@ html[data-theme="dark"] {
   --teal-soft: rgba(64, 200, 224, 0.18);
   --purple: #bf5af2;
 
-  --glass-bg: linear-gradient(180deg, rgba(44, 47, 58, 0.58) 0%, rgba(24, 26, 34, 0.54) 100%);
-  --glass-pill-bg: linear-gradient(180deg, rgba(56, 60, 72, 0.70) 0%, rgba(30, 32, 40, 0.64) 100%);
+  --glass-bg: linear-gradient(165deg, rgba(50, 54, 68, 0.62) 0%, rgba(22, 25, 34, 0.56) 100%);
+  --glass-pill-bg: linear-gradient(165deg, rgba(64, 68, 84, 0.72) 0%, rgba(28, 31, 40, 0.64) 100%);
   --glass-sheet-bg: rgba(22, 24, 30, 0.86);
   --glass-row-bg: rgba(44, 46, 56, 0.56);
   --glass-ring: rgba(255, 255, 255, 0.09);
   --glass-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.20),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.08),
-    0 14px 36px -10px rgba(0, 0, 0, 0.72);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.12),
+    0 16px 40px -10px rgba(0, 0, 0, 0.76);
   --glass-pill-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.26),
     inset 0 0 0 0.5px rgba(255, 255, 255, 0.11),
@@ -149,9 +149,9 @@ html[data-theme="dark"] {
   --live-track: rgba(255, 255, 255, 0.14);
   --live-tick: rgba(12, 18, 26, 0.90);
 
-  --orb-1: rgba(10, 132, 255, 0.20);
-  --orb-2: rgba(94, 92, 230, 0.15);
-  --orb-3: rgba(48, 209, 88, 0.09);
+  --orb-1: rgba(10, 132, 255, 0.34);
+  --orb-2: rgba(114, 94, 255, 0.24);
+  --orb-3: rgba(48, 209, 195, 0.14);
 
   --toast-bg: rgba(42, 46, 56, 0.88);
   --toast-text: #f8fafc;
@@ -178,15 +178,15 @@ html[data-theme="dark"] {
     --teal-soft: rgba(64, 200, 224, 0.18);
     --purple: #bf5af2;
 
-    --glass-bg: linear-gradient(180deg, rgba(44, 47, 58, 0.58) 0%, rgba(24, 26, 34, 0.54) 100%);
-    --glass-pill-bg: linear-gradient(180deg, rgba(56, 60, 72, 0.70) 0%, rgba(30, 32, 40, 0.64) 100%);
+    --glass-bg: linear-gradient(165deg, rgba(50, 54, 68, 0.62) 0%, rgba(22, 25, 34, 0.56) 100%);
+    --glass-pill-bg: linear-gradient(165deg, rgba(64, 68, 84, 0.72) 0%, rgba(28, 31, 40, 0.64) 100%);
     --glass-sheet-bg: rgba(22, 24, 30, 0.86);
     --glass-row-bg: rgba(44, 46, 56, 0.56);
     --glass-ring: rgba(255, 255, 255, 0.09);
     --glass-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.20),
-      inset 0 0 0 0.5px rgba(255, 255, 255, 0.08),
-      0 14px 36px -10px rgba(0, 0, 0, 0.72);
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+      inset 0 0 0 0.75px rgba(255, 255, 255, 0.12),
+      0 16px 40px -10px rgba(0, 0, 0, 0.76);
     --glass-pill-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.26),
       inset 0 0 0 0.5px rgba(255, 255, 255, 0.11),
@@ -211,9 +211,9 @@ html[data-theme="dark"] {
     --live-track: rgba(255, 255, 255, 0.14);
     --live-tick: rgba(12, 18, 26, 0.90);
 
-    --orb-1: rgba(10, 132, 255, 0.20);
-    --orb-2: rgba(94, 92, 230, 0.15);
-    --orb-3: rgba(48, 209, 88, 0.09);
+    --orb-1: rgba(10, 132, 255, 0.34);
+    --orb-2: rgba(114, 94, 255, 0.24);
+    --orb-3: rgba(48, 209, 195, 0.14);
 
     --toast-bg: rgba(42, 46, 56, 0.88);
     --toast-text: #f8fafc;
@@ -680,11 +680,24 @@ html[data-emblem="off"] .emblem-rings {
   padding: 18px 18px 16px;
   border-radius: 30px;
   background: var(--live-ongoing-bg);
-  -webkit-backdrop-filter: blur(36px) saturate(210%);
-  backdrop-filter: blur(36px) saturate(210%);
+  -webkit-backdrop-filter: blur(36px) saturate(215%);
+  backdrop-filter: blur(36px) saturate(215%);
   box-shadow: var(--glass-shadow);
   overflow: hidden;
-  animation: fadeSlide calc(0.36s * var(--anim-scale)) var(--spring);
+}
+
+.live::before,
+.week-dock::before,
+.card-group::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22px;
+  right: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .live.upcoming { background: var(--live-upcoming-bg); }
@@ -798,6 +811,92 @@ html[data-emblem="off"] .emblem-rings {
 .live-chip.five   { background: var(--orange-soft); color: var(--orange); }
 .live-chip.indigo { background: var(--indigo-soft); color: var(--indigo); }
 
+.live-grid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.live-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.live-tile {
+  flex: none;
+  width: 68px;
+  height: 68px;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 4px;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--green) 26%, transparent) 0%, color-mix(in srgb, var(--blue) 16%, transparent) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 0 0.75px color-mix(in srgb, var(--green) 36%, transparent),
+    0 8px 20px -6px color-mix(in srgb, var(--green) 35%, transparent);
+  text-align: center;
+}
+
+.live.in-break .live-tile {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--orange) 28%, transparent) 0%, color-mix(in srgb, var(--red) 16%, transparent) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 0 0.75px color-mix(in srgb, var(--orange) 40%, transparent),
+    0 8px 20px -6px color-mix(in srgb, var(--orange) 36%, transparent);
+}
+
+.live.upcoming .live-tile {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--blue) 28%, transparent) 0%, color-mix(in srgb, var(--indigo) 16%, transparent) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 0 0.75px color-mix(in srgb, var(--blue) 38%, transparent),
+    0 8px 20px -6px color-mix(in srgb, var(--blue) 36%, transparent);
+}
+
+.live.nextday .live-tile {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--indigo) 32%, transparent) 0%, color-mix(in srgb, var(--blue) 18%, transparent) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 0 0 0.75px color-mix(in srgb, var(--indigo) 42%, transparent),
+    0 8px 20px -6px color-mix(in srgb, var(--indigo) 38%, transparent);
+}
+
+.live-tile strong {
+  font-size: 21px;
+  line-height: 1.05;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-tile span {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--text-secondary);
+  text-transform: lowercase;
+}
+
+.live-chip.accent {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.live.in-break .live-chip.accent {
+  background: var(--orange-soft);
+  color: var(--orange);
+}
+
+
 .live-bar {
   position: relative;
   margin-top: 14px;
@@ -845,12 +944,13 @@ html[data-emblem="off"] .emblem-rings {
    ========================================================================== */
 
 .week-dock {
+  position: relative;
   margin-top: 4px;
   padding: 6px;
   border-radius: 26px;
   background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(30px) saturate(200%);
-  backdrop-filter: blur(30px) saturate(200%);
+  -webkit-backdrop-filter: blur(30px) saturate(205%);
+  backdrop-filter: blur(30px) saturate(205%);
   box-shadow: var(--glass-shadow);
 }
 
@@ -897,6 +997,14 @@ html[data-emblem="off"] .emblem-rings {
   transition: transform calc(0.22s * var(--anim-scale)) var(--spring-pop);
 }
 
+.day-dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 5px;
+}
+
 .day-chip .dot {
   width: 4.5px;
   height: 4.5px;
@@ -904,9 +1012,12 @@ html[data-emblem="off"] .emblem-rings {
   background: var(--text-tertiary);
 }
 
+.day-chip .dot.note-dot { background: var(--orange); }
+.day-chip.selected .dot.note-dot { background: #ffe08a; }
+
 .day-chip.today:not(.selected) .dow,
 .day-chip.today:not(.selected) .num { color: var(--red); font-weight: 700; }
-.day-chip.today:not(.selected) .dot { background: var(--red); }
+.day-chip.today:not(.selected) .dot:not(.note-dot) { background: var(--red); }
 
 .day-chip.selected {
   background: linear-gradient(180deg, color-mix(in srgb, var(--blue) 92%, #ffffff) 0%, var(--blue) 100%);
@@ -960,6 +1071,33 @@ html[data-emblem="off"] .emblem-rings {
   letter-spacing: -0.025em;
 }
 
+
+.day-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.day-stat {
+  display: inline-flex;
+  align-items: center;
+  padding: 3.5px 10px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.day-stat.accent {
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-weight: 650;
+}
+
 .day-head .sub {
   margin-top: 3px;
   font-size: 13px;
@@ -994,15 +1132,62 @@ html[data-emblem="off"] .emblem-rings {
 
 .share-btn:active { transform: scale(0.88); }
 
+.today-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--glass-pill-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(205%);
+  backdrop-filter: blur(24px) saturate(205%);
+  box-shadow: var(--glass-pill-shadow);
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  animation: todayPop calc(0.28s * var(--anim-scale)) var(--spring-pop);
+  transition: transform calc(0.18s * var(--anim-scale)) var(--spring), background 0.16s ease;
+}
+
+.today-pill.is-today { color: var(--red); }
+.today-pill:active { transform: scale(0.91); }
+
+@keyframes todayPop {
+  from { opacity: 0; transform: scale(0.86); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
 /* ==========================================================================
    Список пар — iOS Grouped Liquid Glass Cards
    ========================================================================== */
+
+.day-view.slide-next {
+  animation: daySlideNext calc(0.28s * var(--anim-scale)) var(--spring);
+}
+
+.day-view.slide-prev {
+  animation: daySlidePrev calc(0.28s * var(--anim-scale)) var(--spring);
+}
+
+@keyframes daySlideNext {
+  from { opacity: 0; transform: translateX(18px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes daySlidePrev {
+  from { opacity: 0; transform: translateX(-18px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
 
 .list {
   display: flex;
   flex-direction: column;
   padding-bottom: 8px;
-  animation: fadeSlide calc(0.3s * var(--anim-scale)) var(--spring);
 }
 
 @keyframes fadeSlide {
@@ -1011,10 +1196,11 @@ html[data-emblem="off"] .emblem-rings {
 }
 
 .card-group {
+  position: relative;
   border-radius: 28px;
   background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(30px) saturate(200%);
-  backdrop-filter: blur(30px) saturate(200%);
+  -webkit-backdrop-filter: blur(30px) saturate(205%);
+  backdrop-filter: blur(30px) saturate(205%);
   box-shadow: var(--glass-shadow);
   overflow: hidden;
 }
@@ -1033,7 +1219,9 @@ html[data-emblem="off"] .emblem-rings {
   transition: background 0.16s ease, transform calc(0.18s * var(--anim-scale)) var(--spring);
 }
 
-.lesson:active { background: var(--fill); transform: scale(0.99); }
+.lesson.is-ongoing { background: color-mix(in srgb, var(--green-soft) 40%, transparent); }
+.lesson.is-in-break { background: color-mix(in srgb, var(--orange-soft) 45%, transparent); }
+.lesson:active { background: var(--fill); transform: scale(0.988); }
 .lesson.finished { opacity: 0.48; }
 
 .lesson + .lesson::after {
@@ -1094,11 +1282,19 @@ html[data-emblem="off"] .emblem-rings {
 }
 
 .lesson-label {
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: 11.5px;
   font-weight: 650;
   color: var(--text-secondary);
   letter-spacing: 0.01em;
 }
+
+.lesson.green .lesson-label { background: var(--green-soft); }
+.lesson.orange .lesson-label.in-break { background: var(--orange-soft); }
 
 .lesson.green .lesson-label { color: var(--green); }
 .lesson.orange .lesson-label.in-break { color: var(--orange); }
@@ -1852,7 +2048,7 @@ html[data-emblem="off"] .emblem-rings {
   z-index: 1;
   max-width: 620px;
   margin: 8px auto 0;
-  padding: 0 16px calc(22px + var(--safe-bottom));
+  padding: 0 16px calc(98px + var(--safe-bottom));
 }
 
 .footer-row {
@@ -1932,7 +2128,7 @@ html[data-emblem="off"] .emblem-rings {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(24px + var(--safe-bottom));
+  bottom: calc(86px + var(--safe-bottom));
   transform: translateX(-50%);
   z-index: 70;
   padding: 11px 18px;
@@ -1985,4 +2181,69 @@ html[data-emblem="off"] .emblem-rings {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+
+/* ==========================================================================
+   Парящая стеклянная нижняя панель (iOS 27 Floating Liquid Glass Dock)
+   ========================================================================== */
+
+.bottom-dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + var(--safe-bottom));
+  transform: translateX(-50%);
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--glass-pill-bg);
+  -webkit-backdrop-filter: blur(36px) saturate(230%);
+  backdrop-filter: blur(36px) saturate(230%);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 0 0.75px var(--glass-ring),
+    0 14px 36px -6px rgba(0, 0, 0, 0.34);
+  transition: transform calc(0.32s * var(--anim-scale)) var(--spring), opacity 0.22s ease;
+}
+
+body.sheet-open .bottom-dock {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 24px) scale(0.95);
+}
+
+.dock-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 68px;
+  height: 50px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.18s ease, transform calc(0.18s * var(--anim-scale)) var(--spring);
+}
+
+.dock-btn:active { transform: scale(0.91); }
+.dock-btn:disabled { opacity: 0.38; }
+
+.dock-btn.active {
+  background: var(--blue-soft);
+  color: var(--blue);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.dock-btn.is-away {
+  color: var(--red);
 }
